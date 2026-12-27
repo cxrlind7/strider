@@ -228,43 +228,114 @@ class Builder {
         throw new Fail("No pude elegir " + option);
     }
 
-    /** targets[col] = valor (o -1 para no tocar); wraps/steps opcionales por columna. */
-    void setPicker(int[] targets, int[] wraps, int[] steps) {
-        String last = "";
-        for (int round = 0; round < 6; round++) {
-            List<N> n = waitFor(x -> has(x, "hwadvancednumberpicker_textview", null, null), 4000, "el selector");
-            List<N> tv = find(n, "hwadvancednumberpicker_textview", null, null);
-            List<N> inc = find(n, "hwadvancednumberpicker_increment", null, null);
-            List<N> dec = find(n, "hwadvancednumberpicker_decrement", null, null);
-            boolean done = true;
-            StringBuilder read = new StringBuilder();
+    /** Lo que se lee del selector abierto: valor por columna (-1 = no se puede saber ahí mismo). */
+    class Reading {
+        List<N> n, tv, inc, dec;
+        int[] vals;
+        String raw;
+        boolean sure = true;
+
+        Reading(int[] targets, int[] wraps, int[] steps) {
+            n = waitFor(x -> has(x, "hwadvancednumberpicker_textview", null, null), 4000, "el selector");
+            tv = find(n, "hwadvancednumberpicker_textview", null, null);
+            inc = find(n, "hwadvancednumberpicker_increment", null, null);
+            dec = find(n, "hwadvancednumberpicker_decrement", null, null);
+            raw = labels(tv, inc, dec);
+            vals = new int[targets.length];
             for (int col = 0; col < targets.length; col++) {
                 if (targets[col] < 0) continue;
-                int st = steps != null && steps[col] > 0 ? steps[col] : 1;
-                N cur = selected(tv, inc, dec, col);
-                String t = cur.desc.isEmpty() ? cur.text : cur.desc;
-                read.append(col == 0 ? "" : ":").append(num(t));
-                int diff = (targets[col] - num(t)) / st;
+                vals[col] = current(tv, inc, dec, col, wraps != null ? wraps[col] : 0, step(steps, col));
+                sure &= vals[col] >= 0;
+            }
+        }
+
+        boolean is(int[] targets) {
+            for (int col = 0; col < targets.length; col++) if (targets[col] >= 0 && vals[col] != targets[col]) return false;
+            return true;
+        }
+
+        String text() {
+            StringBuilder s = new StringBuilder();
+            for (int col = 0; col < vals.length; col++) s.append(col == 0 ? "" : ":").append(vals[col]);
+            return s + " (" + tv.size() + " números, " + inc.size() + "/" + dec.size() + " flechas: " + raw + ")";
+        }
+    }
+
+    static int step(int[] steps, int col) { return steps != null && steps[col] > 0 ? steps[col] : 1; }
+
+    void acceptPicker(List<N> n) {
+        tapFirst(n, "dialog_btn_positive", null, null);
+        waitFor(Builder::noDialog, 4000, "que se cierre el selector");
+    }
+
+    /** targets[col] = valor (o -1 para no tocar); wraps/steps opcionales por columna.
+     *  En EMUI los números del selector solo están al día al abrirlo (al moverlo se quedan en el inicial),
+     *  así que se lee al abrir, se toca lo justo y, si ahí mismo no se puede confirmar, se acepta y se
+     *  vuelve a abrir con reopen para leerlo fresco. */
+    void setPicker(int[] targets, int[] wraps, int[] steps, Runnable reopen) {
+        String last = "";
+        for (int round = 0; round < 4; round++) {
+            Reading r = new Reading(targets, wraps, steps);
+            for (int col = 0; col < targets.length; col++)            // recién abierto: el del centro sirve
+                if (targets[col] >= 0 && r.vals[col] < 0) r.vals[col] = num(label(selected(r.tv, r.inc, r.dec, col)));
+            if (r.is(targets)) { acceptPicker(r.n); return; }
+            last = r.text();
+            if (round >= 1) svc.log("Selector: leí " + last);
+            for (int col = 0; col < targets.length; col++) {
+                if (targets[col] < 0) continue;
+                int diff = (targets[col] - r.vals[col]) / step(steps, col);
                 int w = wraps != null ? wraps[col] : 0;
                 if (w > 0 && Math.abs(diff) > w / 2) diff -= w * (diff > 0 ? 1 : -1);
                 if (diff != 0) {
-                    done = false;
-                    N b = diff > 0 ? dec.get(col) : inc.get(col);       // abajo = +1
+                    N b = diff > 0 ? r.dec.get(col) : r.inc.get(col);   // abajo = +1
                     ui.taps(b.cx(), b.cy(), Math.abs(diff));
                 }
             }
-            if (done) {
-                tapFirst(n, "dialog_btn_positive", null, null);
-                waitFor(Builder::noDialog, 4000, "que se cierre el selector");
-                return;
+            // los toques se animan uno por uno (en EMUI más lento de lo que se mandan): espera a que se quede quieto
+            Reading after = new Reading(targets, wraps, steps);
+            for (int i = 0; i < 30; i++) {
+                Ui.sleep(300);
+                Reading again = new Reading(targets, wraps, steps);
+                boolean still = again.raw.equals(after.raw);
+                after = again;
+                if (still) break;
             }
-            last = read + " (" + tv.size() + " números, " + inc.size() + "/" + dec.size() + " flechas)";
-            if (round >= 2) svc.log("Selector: leí " + last);
-            Ui.sleep(400);
+            if (after.sure && after.is(targets)) { acceptPicker(after.n); return; }
+            acceptPicker(after.n);
+            if (reopen == null) return;                                // sin forma de reabrirlo: se confía en los toques
+            reopen.run();
         }
         StringBuilder want = new StringBuilder();
         for (int t : targets) want.append(want.length() == 0 ? "" : ":").append(t < 0 ? "-" : String.valueOf(t));
         throw new Fail("No pude fijar el selector: quería " + want + ", leí " + last);
+    }
+
+    static String label(N x) { return x == null ? "?" : x.desc.isEmpty() ? x.text : x.desc; }
+
+    /** "arriba/centro/abajo" de cada columna, para saber si ya se quedó quieto y para el reporte. */
+    static String labels(List<N> tv, List<N> inc, List<N> dec) {
+        StringBuilder s = new StringBuilder();
+        for (int col = 0; col < tv.size(); col++)
+            s.append(col == 0 ? "" : " ").append(label(col < inc.size() ? inc.get(col) : null)).append("/")
+                    .append(label(tv.get(col))).append("/").append(label(col < dec.size() ? dec.get(col) : null));
+        return s.toString();
+    }
+
+    /** El valor de una columna según las flechas (número de arriba + 1 = de abajo - 1); -1 si no cuadran
+     *  (en EMUI, tras moverlo, alguno se queda viejo). Sin números en las flechas, el del centro. */
+    int current(List<N> tv, List<N> inc, List<N> dec, int col, int wrap, int step) {
+        if (col < inc.size() && col < dec.size()) {
+            String a = label(inc.get(col)), b = label(dec.get(col));
+            if (a.matches("\\d+") && b.matches("\\d+")) {
+                int up = Integer.parseInt(a) + step, down = Integer.parseInt(b) - step, m = wrap * step;
+                if (m > 0) { up %= m; down = (down + m) % m; }
+                if (up == down) return up;
+                if (m == 0 && down == 0) return 0;          // arriba ya dio la vuelta (23 sobre 00)
+                if (m == 0 && down < 0) return up;          // abajo ya dio la vuelta (00 bajo 23)
+                return -1;
+            }
+        }
+        return num(label(selected(tv, inc, dec, col)));
     }
 
     /** El número elegido de una columna. En teléfonos Huawei (EMUI) también se leen los números de
@@ -347,11 +418,14 @@ class Builder {
         choose(kind);
         if (kind.equals("Tiempo")) {
             openDialog("sug_course_item_target_value_parent", x -> has(x, null, "Hora", null), "Tiempo");
-            setPicker(new int[]{val / 3600, val % 3600 / 60, val % 60}, new int[]{0, 60, 60}, null);
+            setPicker(new int[]{val / 3600, val % 3600 / 60, val % 60}, new int[]{0, 60, 60}, null,
+                    () -> openDialog("sug_course_item_target_value_parent", x -> has(x, null, "Hora", null), "Tiempo"));
         } else {
             openDialog("sug_course_item_target_value_parent",
                     x -> has(x, "custom_dailog_title", "Distancia", null), "Distancia");
-            setPicker(new int[]{val / 1000, val % 1000}, new int[]{0, 20}, new int[]{1, 50});
+            setPicker(new int[]{val / 1000, val % 1000}, new int[]{0, 20}, new int[]{1, 50},
+                    () -> openDialog("sug_course_item_target_value_parent",
+                            x -> has(x, "custom_dailog_title", "Distancia", null), "Distancia"));
         }
         // intensidad
         openDialog("sug_custom_course_item_intensity_edit", x -> has(x, "choiceRadio", null, null), "Foco de intensidad");
@@ -367,7 +441,8 @@ class Builder {
                 choose("Ritmo");
             }
             int fast = pace.getInt(0), slow = pace.getInt(1);
-            setPicker(new int[]{fast / 60, fast % 60, -1, slow / 60, slow % 60}, new int[]{0, 60, 0, 0, 60}, null);
+            setPicker(new int[]{fast / 60, fast % 60, -1, slow / 60, slow % 60}, new int[]{0, 60, 0, 0, 60}, null,
+                    () -> openDialog("sug_course_item_intensity_value_parent", x -> has(x, null, "Ritmo (/km)", null), "Ritmo"));
         }
         // cerrar el paso
         n = expandedView();
@@ -414,7 +489,12 @@ class Builder {
         List<N> rt = find(ui.dump(), "sug_custom_course_item_repeat_times", null, null);
         ui.tap(rt.get(rt.size() - 1));
         waitFor(x -> has(x, null, "Repetir", null), 4000, "Repetir");
-        setPicker(new int[]{block.getInt("reps")}, null, null);
+        setPicker(new int[]{block.getInt("reps")}, null, null, () -> {
+            scrollBottom();
+            List<N> again = find(ui.dump(), "sug_custom_course_item_repeat_times", null, null);
+            ui.tap(again.get(again.size() - 1));
+            waitFor(x -> has(x, null, "Repetir", null), 4000, "Repetir");
+        });
         JSONArray steps = block.getJSONArray("steps");
         int k = steps.length();
         for (int i = 0; i < k - 2; i++) {                    // pasos extra: agregar y arrastrar dentro

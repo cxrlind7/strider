@@ -63,7 +63,10 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.parseColor("#FFF4EC"));
         getWindow().setNavigationBarColor(Color.parseColor("#FFE6DB"));
         // Strider es claro: íconos oscuros en las barras del sistema
-        getWindow().getDecorView().post(() -> {
+        if (android.os.Build.VERSION.SDK_INT < 30)       // Android 8–10: banderas viejas
+            getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                    | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        else getWindow().getDecorView().post(() -> {
             android.view.WindowInsetsController w = getWindow().getInsetsController();
             if (w != null) w.setSystemBarsAppearance(android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                     | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,

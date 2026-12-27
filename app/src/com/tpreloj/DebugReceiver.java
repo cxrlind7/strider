@@ -24,6 +24,15 @@ public class DebugReceiver extends BroadcastReceiver {
         return v == null ? null : new String(Base64.decode(v, Base64.DEFAULT), java.nio.charset.StandardCharsets.UTF_8);
     }
 
+    static void rawWalk(android.view.accessibility.AccessibilityNodeInfo n, String pad) {
+        if (n == null) return;
+        android.graphics.Rect r = new android.graphics.Rect();
+        n.getBoundsInScreen(r);
+        Log.i("TpDump", pad + n.getViewIdResourceName() + " '" + n.getText() + "' " + r.toShortString()
+                + " vis=" + n.isVisibleToUser() + " hijos=" + n.getChildCount());
+        for (int k = 0; k < n.getChildCount(); k++) rawWalk(n.getChild(k), pad + " ");
+    }
+
     @Override public void onReceive(Context c, Intent i) {
         try {
             String w = b64(i, "workouts_b64");
@@ -84,6 +93,14 @@ public class DebugReceiver extends BroadcastReceiver {
             if (i.hasExtra("dump")) {                      // qué ve el servicio en pantalla
                 TpService s = TpService.instance;
                 if (s == null) return;
+                if (i.getBooleanExtra("all", false)) {          // también lo que no se ve, con su estado
+                    new Thread(() -> {
+                        for (android.view.accessibility.AccessibilityWindowInfo win : s.getWindows())
+                            rawWalk(win.getRoot(), "");
+                        Log.i("TpDump", "--- fin");
+                    }).start();
+                    return;
+                }
                 new Thread(() -> {
                     for (Ui.N n : new Ui(s).dump())
                         if (!n.text.isEmpty() || !n.desc.isEmpty() || !n.id.isEmpty())

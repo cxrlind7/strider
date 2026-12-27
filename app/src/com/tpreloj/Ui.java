@@ -67,7 +67,9 @@ class Ui {
         return out;
     }
 
-    private void walk(AccessibilityNodeInfo n, List<N> out) {
+    private void walk(AccessibilityNodeInfo n, List<N> out) { walk(n, out, false, null, 0); }
+
+    private void walk(AccessibilityNodeInfo n, List<N> out, boolean parentOk, Rect parentRect, int depth) {
         if (n == null) return;
         N x = new N();
         String id = n.getViewIdResourceName();
@@ -77,9 +79,15 @@ class Ui {
         n.getBoundsInScreen(x.r);
         x.node = n;
         // Solo lo que de verdad está en pantalla (Huawei deja páginas enteras escondidas fuera de ella).
-        if (n.isVisibleToUser() && x.r.width() > 0 && x.r.height() > 0 && x.r.left >= 0 && x.r.top >= 0)
+        // En algunos EMUI los textos de la barra de abajo dicen "no visible" aunque se ven: se aceptan
+        // elementos chicos a 1-2 niveles de uno visible y dentro de él (una página escondida no es chica).
+        boolean ok = n.isVisibleToUser();
+        int hidden = ok ? 0 : depth + 1;
+        if (!ok) ok = parentOk && hidden <= 2 && parentRect != null && parentRect.contains(x.r)
+                && (long) x.r.width() * x.r.height() < (long) W * H / 4;
+        if (ok && x.r.width() > 0 && x.r.height() > 0 && x.r.left >= 0 && x.r.top >= 0)
             out.add(x);
-        for (int i = 0; i < n.getChildCount(); i++) walk(n.getChild(i), out);
+        for (int i = 0; i < n.getChildCount(); i++) walk(n.getChild(i), out, ok, x.r, hidden);
     }
 
     static List<N> find(List<N> nodes, String id, String text, String desc) {
