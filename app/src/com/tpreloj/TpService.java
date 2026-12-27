@@ -84,6 +84,17 @@ public class TpService extends AccessibilityService {
 
     @Override public void onInterrupt() { }
 
+    /** Guarda el reporte del error (se queda el primero si fallan varias carreras). */
+    void fail(Throwable e, String what) {
+        try {
+            String r = Report.build(this, e, what, Report.screen(this));
+            synchronized (Job.class) { if (Job.report.isEmpty()) Job.report = r; }
+            for (String line : r.split("\n")) Log.i("TpDump", line);
+        } catch (Throwable t) {
+            Log.e("TpReloj", "reporte", t);
+        }
+    }
+
     void log(String s) {
         Log.i("TpReloj", s);
         Job.addLog(s);
@@ -105,10 +116,7 @@ public class TpService extends AccessibilityService {
                 Job.finish(true, "¡Listo! Ya está en el reloj (" + s / 60 + ":" + String.format(Locale.US, "%02d", s % 60) + " min).");
             } catch (Throwable e) {
                 Log.e("TpReloj", "falló", e);
-                try {                                        // qué había en pantalla al fallar
-                    for (Ui.N n : new Ui(this).dump())
-                        if (!n.text.isEmpty() || !n.desc.isEmpty() || !n.id.isEmpty()) Log.i("TpDump", n.toString());
-                } catch (Throwable ignored) { }
+                fail(e, "pasar la carrera del " + day);       // con lo que había en pantalla al fallar
                 try { b.abandon(); } catch (Throwable ignored) { }      // no dejar borradores a medias
                 Job.finish(false, "No se pudo terminar: " + e.getMessage());
             }
@@ -142,6 +150,7 @@ public class TpService extends AccessibilityService {
                         ok++;
                     } catch (Throwable e) {
                         Log.e("TpReloj", "falló " + day, e);
+                        fail(e, "pasar la semana, carrera del " + day);
                         try { b.abandon(); } catch (Throwable ignored) { }
                         err = day + ": " + e.getMessage();
                     }
@@ -179,6 +188,7 @@ public class TpService extends AccessibilityService {
                 Job.finish(true, n == 0 ? "No había rutinas viejas en Huawei Health." : "¡Listo! Quité " + n + (n == 1 ? " rutina." : " rutinas."));
             } catch (Throwable e) {
                 Log.e("TpReloj", "limpieza", e);
+                fail(e, "limpiar rutinas viejas (" + day + ")");
                 Job.finish(false, "No se pudo terminar la limpieza: " + e.getMessage());
             }
             Intent back = new Intent(this, MainActivity.class);

@@ -525,6 +525,7 @@ const I={
   left:svg('<path d="M15 5l-7 7 7 7"/>',22), right:svg('<path d="M9 5l7 7-7 7"/>',22),
   back:svg('<path d="M15 5l-7 7 7 7"/>',18), check:svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',18),
   clean:svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'), retry:svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
+  share:svg('<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',18),
 };
 // solo reemplaza el HTML si cambió (para que las animaciones no se repitan cada segundo)
 function setH(el,html){if(el._h===html)return false;el._h=html;el.innerHTML=html;return true}
@@ -918,10 +919,12 @@ function renderJob(){
     <div class="bar ${job.running?'run':''}"><div style="width:${job.progress||3}%"></div></div>
     <div class="state ${mode==='ok'?'ok':mode==='bad'?'bad':''}">${mode==='ok'?`<span class="okmark">${I.check}</span>`:''}<span class="st">${esc(job.step)}</span></div>
     <details class="log"><summary>Detalles</summary><pre>${esc((job.log||[]).join('\n'))}</pre></details>
-    ${mode==='bad'&&lastAction?`<button class="go" id="retry" style="margin-top:12px">${I.retry} Reintentar</button>`:''}</div>`);
+    ${mode==='bad'&&lastAction?`<button class="go" id="retry" style="margin-top:12px">${I.retry} Reintentar</button>`:''}
+    ${mode==='bad'&&job.report?`<button class="go alt" id="report" style="margin-top:10px">${I.share} Enviar reporte del error</button>`:''}</div>`);
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
   on('jobx',()=>{jobHidden=true;render()});
   on('retry',()=>lastAction&&lastAction());
+  on('report',()=>{try{Android.shareReport()}catch(e){}});
 }
 
 function bind(){

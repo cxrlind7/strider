@@ -341,6 +341,16 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public String job() { return Job.json(); }
 
+        /** Comparte el reporte del último error (WhatsApp, correo…). */
+        @JavascriptInterface public void shareReport() {
+            String r = Job.report;
+            if (r.isEmpty()) return;
+            Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_SUBJECT, "Strider: reporte de error")
+                    .putExtra(Intent.EXTRA_TEXT, r);
+            runOnUiThread(() -> startActivity(Intent.createChooser(i, "Enviar reporte")));
+        }
+
         /** Mis zonas de ritmo (JSON {AER:["4:56","6:00"],…}); "" = las del coach. Se guardan en el teléfono. */
         @JavascriptInterface public String zones() { return getSharedPreferences("tp", MODE_PRIVATE).getString("zones", ""); }
 

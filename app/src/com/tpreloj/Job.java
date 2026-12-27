@@ -18,11 +18,14 @@ class Job {
     static int progress;
     static String prefix = "";
     static final List<String> log = new ArrayList<>();
+    /** Reporte del último error (para mandarlo por WhatsApp); "" si no hubo. */
+    static String report = "";
 
     static synchronized void start(String d) {
         running = true; ok = null; day = d; step = "Abriendo Huawei Health…"; progress = 2;
         if (Notif.ctx != null) Notif.ctx.getSharedPreferences("tp", 0).edit().putBoolean("auto_pending", false).apply();
         log.clear();
+        report = "";
     }
 
     static synchronized void progress(int p, String s) {
@@ -50,6 +53,7 @@ class Job {
             o.put("step", step);
             o.put("progress", progress);
             o.put("log", new JSONArray(log));
+            o.put("report", !report.isEmpty());
             return o.toString();
         } catch (Exception e) {
             return "{}";

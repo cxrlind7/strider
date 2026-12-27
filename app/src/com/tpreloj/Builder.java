@@ -230,6 +230,7 @@ class Builder {
 
     /** targets[col] = valor (o -1 para no tocar); wraps/steps opcionales por columna. */
     void setPicker(int[] targets, int[] wraps, int[] steps) {
+        String last = "";
         for (int round = 0; round < 6; round++) {
             List<N> n = waitFor(x -> has(x, "hwadvancednumberpicker_textview", null, null), 4000, "el selector");
             List<N> tv = find(n, "hwadvancednumberpicker_textview", null, null);
@@ -257,10 +258,13 @@ class Builder {
                 waitFor(Builder::noDialog, 4000, "que se cierre el selector");
                 return;
             }
-            if (round >= 2) svc.log("Selector: leí " + read + " (" + tv.size() + " números a la vista)");
+            last = read + " (" + tv.size() + " números, " + inc.size() + "/" + dec.size() + " flechas)";
+            if (round >= 2) svc.log("Selector: leí " + last);
             Ui.sleep(400);
         }
-        throw new Fail("No pude fijar el selector");
+        StringBuilder want = new StringBuilder();
+        for (int t : targets) want.append(want.length() == 0 ? "" : ":").append(t < 0 ? "-" : String.valueOf(t));
+        throw new Fail("No pude fijar el selector: quería " + want + ", leí " + last);
     }
 
     /** El número elegido de una columna. En teléfonos Huawei (EMUI) también se leen los números de
