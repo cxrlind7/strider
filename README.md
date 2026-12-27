@@ -46,13 +46,13 @@ App para Android, gratis y de código abierto.
 2. En el teléfono abre **[Releases](https://github.com/cxrlind7/strider/releases/latest)** y descarga **`Strider.apk`**. Chrome dirá «Es posible que el archivo sea dañino» (lo dice con cualquier APK): toca **Descargar de todos modos**.
 3. Abre el archivo (notificación de descarga o app **Archivos → Descargas**) y toca **Instalar**. Si Android pide permiso para **instalar apps desconocidas** desde Chrome o Archivos, actívalo y vuelve.
 4. **Vuelve a prender Play Protect:** Play Store → tu foto → Play Protect → ⚙ → prende **«Analizar apps con Play Protect»**. Strider sigue instalado.
-5. Abre Strider:
-   1. Elige **Solo correr** o **Triatlón**.
-   2. Mira el tutorial (1 minuto).
-   3. **Activa el permiso de accesibilidad.** Toca «Abrir accesibilidad» → **Strider** → actívalo. Con él, Strider toca Huawei Health por ti, y solo cuando le pides pasar un entreno.
+5. Abre Strider. Después del logo sale la **bienvenida**:
+   1. Toca **Iniciar sesión con TrainingPeaks** y entra con tu cuenta. Solo es la primera vez: la sesión queda guardada en el teléfono. Strider nunca guarda tu contraseña.
+   2. Elige **Solo correr** o **Triatlón**.
+   3. Mira el tutorial (1 minuto). Permite el **Bluetooth** (para ver si tu reloj está conectado) y las **notificaciones** (avisos de cambios).
+   4. **Activa el permiso de accesibilidad.** Toca «Abrir accesibilidad» → **Strider** → actívalo. Con él, Strider toca Huawei Health por ti, y solo cuando le pides pasar un entreno.
       - Si sale **«Configuración restringida»** (Android 13 o más nuevo): ve a Ajustes del teléfono → Apps → Strider → menú ⋮ (arriba a la derecha) → **Permitir configuración restringida**, y vuelve a activar el permiso.
-   4. **Revisa tus zonas:** ya vienen las del coach (AER · AEL · AEM · UAN · AEI · PAE). Ajusta los ritmos a tu nivel (ver abajo).
-   5. Toca **Iniciar sesión en TrainingPeaks** (abajo) y entra con tu cuenta. Solo es la primera vez: la sesión queda guardada en el teléfono y el botón cambia a **Actualizar desde TrainingPeaks**. Strider nunca guarda tu contraseña.
+   5. **Revisa tus zonas:** ya vienen las del coach (AER · AEL · AEM · UAN · AEI · PAE). Ajusta los ritmos a tu nivel (ver abajo).
 
 <p>
 <img src="docs/perfil.png" width="200" alt="¿Qué entrenas?">
