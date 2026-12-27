@@ -553,7 +553,7 @@ function render(){
   renderJob();
   const m=$('main');
   const empty=!items.length&&view!=='zones'&&view!=='settings';
-  const html=empty?`<div class="empty"><div class="big">${ic('inbox',40)}</div><p>Toca <b>Actualizar desde TrainingPeaks</b> para traer tu semana. La primera vez te pide iniciar sesión; después se revisa solo cada día.</p></div>
+  const html=empty?`<div class="empty"><div class="big">${ic('inbox',40)}</div><p>Toca <b>${SET.tp?'Actualizar desde TrainingPeaks':'Iniciar sesión en TrainingPeaks'}</b> para traer tu semana. La primera vez te pide iniciar sesión; después se revisa solo cada día.</p></div>
       <button class="go alt" style="margin-top:14px" id="zonesBtn">Mis zonas de ritmo</button>`
     :view==='detail'?detailHtml(ready):view==='zones'?zonesHtml():view==='settings'?settingsHtml():weekHtml(ready);
   if(setH(m,html)){m.className=nextAnim?'in-'+nextAnim:'';nextAnim=null;bind()}
@@ -598,7 +598,7 @@ function askProfile(then){
 
 // ---------------------------------------------------------------- ajustes
 let SET={};
-function loadSettings(){try{SET=JSON.parse(Android.settings())}catch(e){SET={}}}
+function loadSettings(){try{SET=JSON.parse(Android.settings())}catch(e){SET={}}const r=$('refresh');if(r&&!r.classList.contains('busy'))$('refl').textContent=tpLabel()}
 function settingsHtml(){
   loadSettings();
   const hours=[];for(let x=5;x<=23;x++)for(const mm of ['00','30'])hours.push(String(x).padStart(2,'0')+':'+mm);
@@ -639,7 +639,7 @@ function bindSettings(){
   document.querySelectorAll('input[name=auto]').forEach(r=>r.onchange=()=>Android.setSetting('auto',r.value));
   document.querySelectorAll('input[name=profile]').forEach(r=>r.onchange=()=>{Android.setSetting('profile',r.value);loadSettings();build()});
   on('tpNow',()=>{view='week';$('main')._h=null;render();scrollTo(0,0);tpStatus('Conectando con TrainingPeaks…');Android.refresh()});
-  on('tpOut',()=>{if(confirm('¿Cerrar la sesión de TrainingPeaks en este teléfono?')){Android.tpLogout();setTimeout(()=>{$('main')._h=null;render()},700)}});
+  on('tpOut',()=>{if(confirm('¿Cerrar la sesión de TrainingPeaks en este teléfono?')){Android.tpLogout();setTimeout(()=>{loadSettings();$('main')._h=null;render()},700)}});
   on('updCheck',()=>{UPD={...(UPD||{}),status:'Buscando…'};$('main')._h=null;render();Android.updateCheck(true);setTimeout(pollUpdate,800)});
   on('tourBtn',startTour);
   on('repoBtn',()=>Android.openUrl('https://github.com/cxrlind7/strider'));
@@ -967,14 +967,14 @@ function stepRow(s,sport){
 const TOUR={on:false,demo:false,i:0,savedPL:null};
 const TOUR_STEPS=[
   {t:'¡Hola! Soy Strider',x:'Paso los entrenos que tu coach te carga en TrainingPeaks a tu reloj Huawei, con <b>tus</b> ritmos por zona. Te enseño cómo en un minuto.'},
-  {sel:'#refresh',t:'1. Conecta TrainingPeaks',x:'Toca aquí. La primera vez se abre TrainingPeaks dentro de la app para que inicies sesión. Después Strider revisa solo cada día, a la hora que elijas.'},
+  {sel:'#refresh',t:'1. Conecta TrainingPeaks',x:'Toca <b>Iniciar sesión en TrainingPeaks</b>. La primera vez se abre TrainingPeaks dentro de la app para que inicies sesión. Después el botón dice <b>Actualizar</b> y Strider revisa solo cada día, a la hora que elijas.'},
   {sel:'.ent.m.hero',t:'2. Lo que toca',x:'Hoy o tu próximo entreno. Tócalo para ver cada paso con su zona y su ritmo, tal como llegará al reloj.'},
   {sel:()=>document.querySelector('.mgrid .ent.m:not(.past) .pill')?.closest('.ent')||document.querySelector('.mgrid .ent.m:not(.past)')||document.querySelector('.mgrid .ent.m'),t:'3. Tu semana',x:'Cada día con sus entrenos. Las etiquetas te dicen el estado: <b>Por pasar</b>, <b>En el reloj</b> o <b>Cambió</b> (el coach lo editó o cambiaste tus zonas).',xtri:' Natación y bici salen como guía: Huawei no deja pasarlas al reloj.'},
   {sel:'#gow',t:'4. Pasar al reloj',x:'Un botón para toda la semana. Strider abre Huawei Health y arma cada rutina solo (unos 3 min por entreno). No toques el teléfono mientras. Al final borra las rutinas de días pasados.'},
   {sel:'#zonesBtn',t:'5. Mis zonas',x:'Aquí pones tus zonas: nombre como lo escribe tu coach (Z2, AEL, Fondo…), ritmo rápido–lento, otros nombres y el % del umbral. Todo se puede cambiar.'},
   {sel:'#setBtn',t:'6. Ajustes',x:'La hora de la revisión diaria, si quieres que pase los cambios solo, tu sesión de TrainingPeaks, actualizaciones de la app y este tutorial.'},
   {sel:'.chip',t:'7. Todo en verde',x:'Si dice <b>Listo</b>, está todo. Si dice <b>Falta permiso</b>, activa la accesibilidad de Strider (te sale la tarjeta para hacerlo).'},
-  {t:'¡Listo para correr!',x:'Empieza por <b>Mis zonas</b> y luego toca <b>Actualizar desde TrainingPeaks</b>. Puedes volver a ver esto en Ajustes.'},
+  {t:'¡Listo para correr!',x:'Empieza por <b>Mis zonas</b> y luego toca <b>Iniciar sesión en TrainingPeaks</b> (después el botón dice <b>Actualizar</b>). Puedes volver a ver esto en Ajustes.'},
 ];
 function demoWorkouts(){
   const ws=mondayOf(D.today),day=n=>addDays(ws,n),td=Math.round((new Date(D.today+'T12:00')-new Date(ws+'T12:00'))/864e5);
@@ -1087,8 +1087,10 @@ function pollJob(){job=JSON.parse(Android.job());if(job.running)setTimeout(pollJ
 // Modo capturas (solo por adb): semana de ejemplo, con "hoy" en martes para que se vean días por venir.
 function loadData(){D=JSON.parse(Android.data());if(D.demo)D.today=addDays(mondayOf(D.today),1);build();render()}
 function loadStatus(){const s=JSON.parse(Android.status());if(JSON.stringify(s)!==JSON.stringify(st)){st=s;render()}}
-window.tpStatus=msg=>{$('refl').textContent=msg||'Actualizar desde TrainingPeaks';$('refresh').classList.toggle('busy',!!msg&&msg.endsWith('…'))};
-window.onTpData=()=>{tpStatus('Actualizado');setTimeout(()=>tpStatus(''),2500);loadData()};
+// Sin sesión el botón invita a entrar; ya con sesión, a actualizar.
+const tpLabel=()=>SET.tp?'Actualizar desde TrainingPeaks':'Iniciar sesión en TrainingPeaks';
+window.tpStatus=msg=>{$('refl').textContent=msg||tpLabel();$('refresh').classList.toggle('busy',!!msg&&msg.endsWith('…'))};
+window.onTpData=()=>{loadSettings();tpStatus('Actualizado');setTimeout(()=>tpStatus(''),2500);loadData()};
 window.onResumeApp=()=>{loadStatus();loadDevices();loadData();pollJob()};
 $('refresh').onclick=()=>{tpStatus('Conectando con TrainingPeaks…');Android.refresh()};
 // vibración corta en cada botón
