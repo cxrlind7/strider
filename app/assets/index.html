@@ -432,12 +432,12 @@ select{appearance:auto}
   <svg class="sp-logo" viewBox="0 0 64 64"><defs><linearGradient id="slg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08a"/><stop offset=".55" stop-color="#f0705a"/><stop offset="1" stop-color="#d9533f"/></linearGradient></defs><rect width="64" height="64" rx="19" fill="url(#slg)"/><path class="sp-s" d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round"/><path class="sp-d" d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#f0705a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3.2 3.4"/></svg>
   <div class="sp-name">Str<i>i</i>der</div><div class="sp-tag">Tu plan, en tu muñeca</div></div></div>
 <div id="welcome" hidden><div class="wl-in">
-  <svg class="wl-logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="19" fill="url(#slg)"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#f0705a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3.2 3.4"/></svg>
+  <svg class="wl-logo" viewBox="0 0 64 64"><defs><linearGradient id="wlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08a"/><stop offset=".55" stop-color="#f0705a"/><stop offset="1" stop-color="#d9533f"/></linearGradient></defs><rect width="64" height="64" rx="19" fill="url(#wlg)"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#f0705a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3.2 3.4"/></svg>
   <h1>Bienvenido a Str<i>i</i>der</h1>
   <p class="wl-lead">Los entrenos que tu coach te carga en TrainingPeaks, en tu reloj Huawei, con tus ritmos por zona.</p>
   <ul class="wl-list">
     <li><b>1</b><span>Inicia sesión con tu cuenta de TrainingPeaks. Solo una vez.</span></li>
-    <li><b>2</b><span>Pon tus zonas de ritmo como las nombra tu coach.</span></li>
+    <li><b>2</b><span>Revisa tus ritmos: ya vienen las zonas del coach (AER a PAE). Ajústalas a tu nivel.</span></li>
     <li><b>3</b><span>Toca «Pasar al reloj» y Strider arma las rutinas en Huawei Health.</span></li>
   </ul>
   <button class="go" id="wlLogin">Iniciar sesión con TrainingPeaks</button>
@@ -1010,7 +1010,7 @@ const TOUR_STEPS=[
   {sel:'#zonesBtn',t:'5. Mis zonas',x:'Aquí pones tus zonas: nombre como lo escribe tu coach (Z2, AEL, Fondo…), ritmo rápido–lento, otros nombres y el % del umbral. Todo se puede cambiar.'},
   {sel:'#setBtn',t:'6. Ajustes',x:'La hora de la revisión diaria, si quieres que pase los cambios solo, tu sesión de TrainingPeaks, actualizaciones de la app y este tutorial.'},
   {sel:'.chip',t:'7. Todo en verde',x:'Si dice <b>Listo</b>, está todo. Si dice <b>Falta permiso</b>, activa la accesibilidad de Strider (te sale la tarjeta para hacerlo).'},
-  {t:'¡Listo para correr!',x:'Empieza por <b>Mis zonas</b> y luego toca <b>Iniciar sesión en TrainingPeaks</b> (después el botón dice <b>Actualizar</b>). Puedes volver a ver esto en Ajustes.'},
+  {t:'¡Listo para correr!',x:'Revisa <b>Mis zonas</b> (vienen las del coach; ajústalas a tus ritmos) y luego toca <b>Iniciar sesión en TrainingPeaks</b> (después el botón dice <b>Actualizar</b>). Puedes volver a ver esto en Ajustes.'},
 ];
 function demoWorkouts(){
   const ws=mondayOf(D.today),day=n=>addDays(ws,n),td=Math.round((new Date(D.today+'T12:00')-new Date(ws+'T12:00'))/864e5);
@@ -1142,6 +1142,7 @@ function showWelcome(){$('welcome').hidden=false;try{Android.statusBar&&Android.
 function hideWelcome(){$('welcome').hidden=true;WL.done=true;lsSet('welcomeDone',1)}
 // Después de entrar (o de saltar): qué entrenas → tutorial.
 function afterWelcome(){
+  try{Android.askPerms()}catch(e){}
   if(!SET.profile)askProfile(()=>{if(!ls('tourDone','0'))startTour()});
   else if(!ls('tourDone','0'))startTour();
 }

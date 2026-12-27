@@ -49,7 +49,7 @@ App para Android, gratis y de código abierto.
    2. Mira el tutorial (1 minuto).
    3. **Activa el permiso de accesibilidad.** Toca «Abrir accesibilidad» → **Strider** → actívalo. Con él, Strider toca Huawei Health por ti, y solo cuando le pides pasar un entreno.
       - Si sale **«Configuración restringida»** (Android 13 o más nuevo): ve a Ajustes del teléfono → Apps → Strider → menú ⋮ (arriba a la derecha) → **Permitir configuración restringida**, y vuelve a activar el permiso.
-   4. **Configura tus zonas** (ver abajo).
+   4. **Revisa tus zonas:** ya vienen las del coach (AER · AEL · AEM · UAN · AEI · PAE). Ajusta los ritmos a tu nivel (ver abajo).
    5. Toca **Iniciar sesión en TrainingPeaks** (abajo) y entra con tu cuenta. Solo es la primera vez: la sesión queda guardada en el teléfono y el botón cambia a **Actualizar desde TrainingPeaks**. Strider nunca guarda tu contraseña.
 
 <p>

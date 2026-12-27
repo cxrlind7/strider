@@ -142,7 +142,7 @@ test('progresivos: 1 min de pausa total antes y 1 min después; sus pausas inter
   assert.deepEqual(b.map(x => x.reps ? x.reps + 'x' : x.type + ' ' + x.value), ['Calentamiento 720', 'Descanso 60', '6x', 'Descanso 60', '3x', 'Relajación 600']);
   assert.deepEqual(b[2].steps.map(s => [s.type, s.value]), [['Carrera', 15], ['Descanso', 15]]);
   assert.equal(b[2].steps[1].pace, null);
-  const aer = P.Planner(P.migrate(null, true)).convert(workout(one(step('AEL', 12, 'minute')), rep(6, step('PROGRESIVO', 15, 'second'), step('PAUSA TOTAL', 15, 'second')), one(step('AEL', 10, 'minute'))));
+  const aer = P.Planner(P.coachCfg()).convert(workout(one(step('AEL', 12, 'minute')), rep(6, step('PROGRESIVO', 15, 'second'), step('PAUSA TOTAL', 15, 'second')), one(step('AEL', 10, 'minute'))));
   assert.equal(aer[2].steps[0].zone, 'AEI');   // en la plantilla AER, PROGRESIVO es otro nombre de AEI
 });
 
@@ -181,8 +181,10 @@ test('la configuración de versiones viejas se conserva', () => {
   const cfg = P.migrate({ AER: ['5:00', '6:00'], AEL: ['4:23', '5:08'] });
   assert.deepEqual(cfg.zones.find(z => z.k === 'AER').pace, ['5:00', '6:00']);
   assert.equal(cfg.zones.length, 6);
-  assert.equal(P.migrate(null, false), null);              // persona nueva: elige sus zonas
-  assert.equal(P.migrate(null, true).zones.length, 6);
+  const fresh = P.migrate(null, false);                    // persona nueva: arranca con las del coach
+  assert.deepEqual(fresh.zones.map(z => z.k + ' ' + z.pace.join('-')),
+    ['AER 4:56-6:00', 'AEL 4:23-5:08', 'AEM 4:03-4:33', 'UAN 3:49-4:13', 'AEI 3:23-3:58', 'PAE 3:00-3:32']);
+  assert.equal(fresh.thr, '3:56');
   assert.deepEqual(P.migrate(MINE).zones.map(z => z.k), ['Z1', 'Z2', 'Z3', 'Z4', 'Z5']);
 });
 

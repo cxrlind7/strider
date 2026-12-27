@@ -146,10 +146,7 @@ public class MainActivity extends Activity {
         tpBox.setVisibility(View.GONE);
         root.addView(tpBox);
         setContentView(root);
-        askBluetooth();
-        if (android.os.Build.VERSION.SDK_INT >= 33
-                && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)
-            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 8);
+        // Bluetooth y notificaciones se piden después de la bienvenida (Android.askPerms), no encima del splash.
         WeeklyCheck.scheduleNext(this);                    // la revisión diaria de las 21:00
         pendingWeek = getIntent().getBooleanExtra("sendWeek", false);
     }
@@ -367,6 +364,18 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public void askBt() { h.post(MainActivity.this::askBluetooth); }
+
+        /** Bluetooth (ver si tu reloj está conectado) y notificaciones (avisos de cambios), juntos en un solo pedido. */
+        @JavascriptInterface public void askPerms() {
+            h.post(() -> {
+                java.util.List<String> need = new java.util.ArrayList<>();
+                if (android.os.Build.VERSION.SDK_INT >= 31 && checkSelfPermission("android.permission.BLUETOOTH_CONNECT") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    need.add("android.permission.BLUETOOTH_CONNECT");
+                if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    need.add("android.permission.POST_NOTIFICATIONS");
+                if (!need.isEmpty()) requestPermissions(need.toArray(new String[0]), 7);
+            });
+        }
 
         /** Ajustes: hora de la revisión diaria y qué hacer con los cambios ("notify" | "auto"). */
         @JavascriptInterface public String settings() {

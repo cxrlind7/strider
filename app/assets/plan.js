@@ -70,6 +70,14 @@
     return out;
   }
 
+  // Zonas del coach del equipo (dic 2026: 2000 m en 6:55, umbral 3:56). Así arranca la app; todo se puede cambiar.
+  const COACH = { AER: ['4:56', '6:00'], AEL: ['4:23', '5:08'], AEM: ['4:03', '4:33'], UAN: ['3:49', '4:13'], AEI: ['3:23', '3:58'], PAE: ['3:00', '3:32'] };
+  function coachCfg() {
+    const cfg = { thr: '3:56', exact: false, zones: zonesFromThreshold('3:56', 'aer') };
+    cfg.zones.forEach(z => { z.pace = COACH[z.k]; });
+    return normalizeCfg(cfg);
+  }
+
   /** Versiones viejas guardaban {AER:["4:56","6:00"], …}: se vuelven la plantilla AER con esos ritmos. */
   function migrate(old, hasHistory) {
     if (old && typeof old === 'object' && !Array.isArray(old) && !old.zones) {
@@ -78,7 +86,7 @@
       return normalizeCfg(cfg);
     }
     if (old && old.zones) return normalizeCfg(old);
-    return hasHistory ? normalizeCfg({ thr: '3:56', zones: zonesFromThreshold('3:56', 'aer') }) : null;
+    return coachCfg();                                   // nadie configuró nada: las del coach
   }
 
   /** Todo lo que depende de tus zonas. */
@@ -197,7 +205,7 @@
     return { cfg, zones, rank, get, color, zonesInName, zoneByName, zoneByPct, pickZone, makeStep, convert, plan, planWalk, minutes, paceSig };
   }
 
-  const api = { mmss, fmt, validPace, norm, tokens, paceAt, PALETTE, TEMPLATES, zonesFromThreshold, normalizeCfg, migrate, Planner };
+  const api = { COACH, coachCfg, mmss, fmt, validPace, norm, tokens, paceAt, PALETTE, TEMPLATES, zonesFromThreshold, normalizeCfg, migrate, Planner };
   root.StriderPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
