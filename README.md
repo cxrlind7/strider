@@ -40,11 +40,13 @@ App para Android, gratis y de código abierto.
 
 ## Instalar
 
-1. En el teléfono, abre **[Releases](https://github.com/cxrlind7/strider/releases/latest)** y descarga **`Strider.apk`**.
-2. Chrome dirá «Es posible que el archivo sea dañino» (lo dice con cualquier APK): toca **Descargar de todos modos**.
-3. Ábrelo. Android pedirá permiso para **instalar apps desconocidas** desde tu navegador o tus archivos: actívalo e instala.
-   - Si aparece **Google Play Protect** («Todavía no se verificó esta app»), toca **Más detalles → Instalar de todos modos**. Strider no está en Play Store y usa el permiso de accesibilidad, por eso Google lo marca; el código completo está en este repo.
-4. Abre Strider:
+> **Importante:** Google Play Protect **bloquea** instalar desde el navegador apps que usan el permiso de accesibilidad («Se bloqueó la app para proteger tu dispositivo», sin opción de seguir). Strider lo necesita para tocar Huawei Health por ti. Por eso hay que apagar el análisis de Play Protect **solo mientras instalas** y prenderlo al terminar. El código completo está en este repo.
+
+1. **Apaga Play Protect un momento:** abre **Play Store** → toca tu foto (arriba a la derecha) → **Play Protect** → ⚙ (arriba a la derecha) → apaga **«Analizar apps con Play Protect»** → **Desactivar**.
+2. En el teléfono abre **[Releases](https://github.com/cxrlind7/strider/releases/latest)** y descarga **`Strider.apk`**. Chrome dirá «Es posible que el archivo sea dañino» (lo dice con cualquier APK): toca **Descargar de todos modos**.
+3. Abre el archivo (notificación de descarga o app **Archivos → Descargas**) y toca **Instalar**. Si Android pide permiso para **instalar apps desconocidas** desde Chrome o Archivos, actívalo y vuelve.
+4. **Vuelve a prender Play Protect:** Play Store → tu foto → Play Protect → ⚙ → prende **«Analizar apps con Play Protect»**. Strider sigue instalado.
+5. Abre Strider:
    1. Elige **Solo correr** o **Triatlón**.
    2. Mira el tutorial (1 minuto).
    3. **Activa el permiso de accesibilidad.** Toca «Abrir accesibilidad» → **Strider** → actívalo. Con él, Strider toca Huawei Health por ti, y solo cuando le pides pasar un entreno.
@@ -97,7 +99,7 @@ Después cambias nombres y ritmos como quieras. Con **Ritmo exacto del %**, los 
 
 ## Actualizar
 
-- **Strider:** cuando hay versión nueva, aparece una tarjeta **«Nueva versión»** → **Descargar versión nueva**. Se abre la descarga; toca el archivo y luego **Actualizar** (mismos avisos que al instalar). Se conservan tus zonas, tu sesión y tu historial. También: Ajustes → **Buscar actualización**, o descarga el APK de [Releases](https://github.com/cxrlind7/strider/releases/latest) e instálalo encima.
+- **Strider:** cuando hay versión nueva, aparece una tarjeta **«Nueva versión»** → **Descargar versión nueva**. Se abre la descarga; toca el archivo y luego **Actualizar**. Las actualizaciones normalmente **no** necesitan apagar Play Protect; si sale «Se recomienda analizar la app», toca **Más detalles → Instalar de todos modos**. Se conservan tus zonas, tu sesión y tu historial. También: Ajustes → **Buscar actualización**, o descarga el APK de [Releases](https://github.com/cxrlind7/strider/releases/latest) e instálalo encima.
 - **Huawei Health:** Huawei Health → **Yo → Buscar actualizaciones**.
 
 ## Problemas frecuentes
@@ -109,7 +111,7 @@ Después cambias nombres y ritmos como quieras. Con **Ritmo exacto del %**, los 
 | **«Tu sesión de TrainingPeaks venció»** | Abre Strider → Actualizar → vuelve a iniciar sesión. |
 | **«No apareció…»** al pasar un entreno | 1) Actualiza Huawei Health y Strider a la última versión. 2) No toques el teléfono mientras pasa. 3) Toca **Reintentar**. Si sigue fallando, abre un [issue](https://github.com/cxrlind7/strider/issues) con el texto de «Detalles». |
 | La rutina no llega al reloj | Revisa que el reloj esté conectado por Bluetooth a Huawei Health. La rutina queda guardada y se manda al conectarse. |
-| Play Protect dice **«Se bloqueó la app dañina»** | Desde Google Play → tu foto → Play Protect, permite instalar apps no verificadas, o al instalar usa **Más detalles → Instalar de todos modos** en lugar de «Analizar app». |
+| Play Protect dice **«Se bloqueó la app para proteger tu dispositivo»** o **«Se bloqueó la app dañina»** | Sigue el paso 1 de [Instalar](#instalar): apaga «Analizar apps con Play Protect», instala y vuelve a prenderlo. |
 | No aparece natación ni bici | Estás en **Solo correr**. Cámbialo en Ajustes → Qué entrenas. |
 
 ## Privacidad
