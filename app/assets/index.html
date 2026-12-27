@@ -405,9 +405,45 @@ select{appearance:auto}
 .pchoice{display:block;width:100%;text-align:left;border:1.5px solid rgba(59,36,34,.12);background:var(--card2);border-radius:18px;padding:14px 16px;margin-top:12px;color:var(--ink)}
 .pchoice b{display:block;font-size:17px;font-weight:800}.pchoice small{display:block;color:var(--mute);font-size:13px;font-weight:600;margin-top:3px;line-height:1.4}
 .tnext{border:0;border-radius:99px;background:var(--ink);color:#fff;font-weight:800;font-size:15px;padding:12px 22px}
+#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:linear-gradient(160deg,#FFB08A,#F0705A 55%,#D9533F);transition:opacity .45s ease,visibility .45s}
+#splash.out{opacity:0;visibility:hidden}
+.sp-in{text-align:center;color:#fff}
+.sp-logo{width:116px;height:116px;border-radius:34px;box-shadow:0 18px 40px rgba(120,30,20,.35);animation:pop .55s var(--ease) both}
+.sp-logo rect{fill:#fff2}.sp-s{stroke-dasharray:120;stroke-dashoffset:120;animation:draw .9s .15s ease forwards}.sp-d{opacity:0;animation:fadein .3s .9s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fadein{to{opacity:1}}
+.sp-name{margin-top:18px;font-weight:800;font-size:40px;letter-spacing:-.02em;animation:rise .5s .3s var(--ease) both}.sp-name i{font-style:normal;color:#3B2422}
+.sp-tag{margin-top:2px;font-weight:700;font-size:15px;opacity:.9;animation:rise .5s .45s var(--ease) both}
+#welcome{position:fixed;inset:0;z-index:150;overflow:auto;background:linear-gradient(170deg,#FFF4EC 0%,#FFE6DB 60%,#FFD9CC 100%)}
+.wl-in{max-width:520px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top)) 24px 32px;min-height:100%;display:flex;flex-direction:column}
+.wl-logo{width:72px;height:72px;border-radius:22px;box-shadow:0 12px 26px rgba(200,90,60,.25);animation:pop .5s var(--ease) both}
+#welcome h1{font-size:34px;line-height:1.08;letter-spacing:-.02em;margin:22px 0 10px;animation:rise .45s .05s var(--ease) both}#welcome h1 i{font-style:normal;color:var(--accent)}
+.wl-lead{font-size:17px;color:var(--ink);opacity:.8;margin:0 0 22px;line-height:1.45;animation:rise .45s .1s var(--ease) both}
+.wl-list{list-style:none;padding:0;margin:0 0 auto;display:flex;flex-direction:column;gap:10px}
+.wl-list li{display:flex;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:14px 16px;box-shadow:var(--edge);font-size:15px;font-weight:600;animation:rise .45s var(--ease) both}
+.wl-list li:nth-child(1){animation-delay:.15s}.wl-list li:nth-child(2){animation-delay:.2s}.wl-list li:nth-child(3){animation-delay:.25s}
+.wl-list b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#FFE3D6;color:var(--deep);font-weight:800}
+#wlLogin{margin-top:28px;width:100%}
+.wl-skip{display:block;margin:14px auto 0;border:0;background:none;color:var(--ink);font-weight:800;font-size:15px;padding:10px}
+.wl-note{text-align:center;color:var(--mute);font-size:12px;margin:10px 0 0}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sp-in">
+  <svg class="sp-logo" viewBox="0 0 64 64"><defs><linearGradient id="slg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08a"/><stop offset=".55" stop-color="#f0705a"/><stop offset="1" stop-color="#d9533f"/></linearGradient></defs><rect width="64" height="64" rx="19" fill="url(#slg)"/><path class="sp-s" d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round"/><path class="sp-d" d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#f0705a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3.2 3.4"/></svg>
+  <div class="sp-name">Str<i>i</i>der</div><div class="sp-tag">Tu plan, en tu muñeca</div></div></div>
+<div id="welcome" hidden><div class="wl-in">
+  <svg class="wl-logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="19" fill="url(#slg)"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#f0705a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3.2 3.4"/></svg>
+  <h1>Bienvenido a Str<i>i</i>der</h1>
+  <p class="wl-lead">Los entrenos que tu coach te carga en TrainingPeaks, en tu reloj Huawei, con tus ritmos por zona.</p>
+  <ul class="wl-list">
+    <li><b>1</b><span>Inicia sesión con tu cuenta de TrainingPeaks. Solo una vez.</span></li>
+    <li><b>2</b><span>Pon tus zonas de ritmo como las nombra tu coach.</span></li>
+    <li><b>3</b><span>Toca «Pasar al reloj» y Strider arma las rutinas en Huawei Health.</span></li>
+  </ul>
+  <button class="go" id="wlLogin">Iniciar sesión con TrainingPeaks</button>
+  <button class="wl-skip" id="wlSkip">Ver cómo funciona primero</button>
+  <p class="wl-note">Strider no guarda tu contraseña: entras en la página oficial de TrainingPeaks.</p>
+</div></div>
 <main>
   <div class="top">
     <div><div class="hello" id="hello"></div><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08a"/><stop offset=".55" stop-color="#f0705a"/><stop offset="1" stop-color="#d9533f"/></linearGradient></defs><rect width="64" height="64" rx="19" fill="url(#lg)"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#f0705a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3.2 3.4"/></svg><span>Str<i>i</i>der</span></div></div>
@@ -1090,7 +1126,7 @@ function loadStatus(){const s=JSON.parse(Android.status());if(JSON.stringify(s)!
 // Sin sesión el botón invita a entrar; ya con sesión, a actualizar.
 const tpLabel=()=>SET.tp?'Actualizar desde TrainingPeaks':'Iniciar sesión en TrainingPeaks';
 window.tpStatus=msg=>{$('refl').textContent=msg||tpLabel();$('refresh').classList.toggle('busy',!!msg&&msg.endsWith('…'))};
-window.onTpData=()=>{loadSettings();tpStatus('Actualizado');setTimeout(()=>tpStatus(''),2500);loadData()};
+window.onTpData=()=>{loadSettings();if(WL.pending||!$('welcome').hidden){WL.pending=false;hideWelcome();setTimeout(afterWelcome,400)}tpStatus('Actualizado');setTimeout(()=>tpStatus(''),2500);loadData()};
 window.onResumeApp=()=>{loadStatus();loadDevices();loadData();pollJob()};
 $('refresh').onclick=()=>{tpStatus('Conectando con TrainingPeaks…');Android.refresh()};
 // vibración corta en cada botón
@@ -1098,9 +1134,25 @@ document.addEventListener('click',e=>{if(e.target.closest('button'))try{Android.
 $('setBtn').onclick=()=>{if(!TOUR.on)openSettings()};
 loadData();loadStatus();loadDevices();pollJob();setInterval(loadStatus,3000);setInterval(loadDevices,4000);
 // Primera vez: tutorial. Luego, una vez al día, ver si hay versión nueva en GitHub.
+// ---------------------------------------------------------------- bienvenida (splash y primera pantalla)
+// El splash sale en cada arranque. La bienvenida, mientras no hayas iniciado sesión en TrainingPeaks ni la hayas saltado.
+const WL={done:!!ls('welcomeDone','0')};
+function hideSplash(){const s=$('splash');if(s){s.classList.add('out');setTimeout(()=>s.remove(),500)}}
+function showWelcome(){$('welcome').hidden=false;try{Android.statusBar&&Android.statusBar('light')}catch(e){}}
+function hideWelcome(){$('welcome').hidden=true;WL.done=true;lsSet('welcomeDone',1)}
+// Después de entrar (o de saltar): qué entrenas → tutorial.
+function afterWelcome(){
+  if(!SET.profile)askProfile(()=>{if(!ls('tourDone','0'))startTour()});
+  else if(!ls('tourDone','0'))startTour();
+}
+$('wlLogin').onclick=()=>{WL.pending=true;tpStatus('Conectando con TrainingPeaks…');Android.refresh()};
+$('wlSkip').onclick=()=>{hideWelcome();afterWelcome()};
 loadSettings();build();render();
-if(!SET.profile)setTimeout(()=>askProfile(()=>{if(!ls('tourDone','0'))startTour()}),400);
-else if(!ls('tourDone','0'))setTimeout(startTour,500);
+setTimeout(()=>{
+  if(!SET.tp&&!WL.done)showWelcome();
+  hideSplash();
+  if(SET.tp||WL.done)setTimeout(()=>{if(!SET.profile||!ls('tourDone','0'))afterWelcome()},450);
+},1400);
 try{Android.updateCheck(false)}catch(e){}setTimeout(pollUpdate,2500);
 </script>
 </body>

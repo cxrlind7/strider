@@ -35,6 +35,13 @@ public class DebugReceiver extends BroadcastReceiver {
                 Log.i("TpReloj", "debug: workouts cargados");
                 return;
             }
+            String z = b64(i, "zones_b64");                // restaurar "Mis zonas" (respaldo desde la PC)
+            if (z != null) {
+                new JSONObject(z);
+                c.getSharedPreferences("tp", Context.MODE_PRIVATE).edit().putString("zones", z).apply();
+                Log.i("TpReloj", "debug: zonas restauradas");
+                return;
+            }
             if (i.hasExtra("demo")) {                      // semana de ejemplo (capturas para el README)
                 c.getSharedPreferences("tp", Context.MODE_PRIVATE).edit().putBoolean("demo", i.getBooleanExtra("demo", false)).apply();
                 return;

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mientras arranca, el mismo coral del splash de la app (sin pantallazo negro). -->
+    <style name="Strider" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/ic_bg</item>
+        <item name="android:statusBarColor">#FFF4EC</item>
+        <item name="android:navigationBarColor">#FFE6DB</item>
+    </style>
+</resources>
