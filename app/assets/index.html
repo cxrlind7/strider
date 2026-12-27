@@ -568,7 +568,7 @@ function setupHtml(){
   if(u&&u.newer)h+=`<div class="setup upd-card"><h2>Nueva versión ${esc(u.latest)}</h2>
     ${u.notes?`<p>${esc(u.notes).replace(/\n/g,'<br>')}</p>`:''}
     ${u.status?`<p class="ustat">${esc(u.status)}</p>`:''}
-    <button class="go" id="updGo" ${u.busy?'disabled':''}>${u.busy?'Descargando…':'Actualizar Strider'}</button></div>`;
+    <button class="go" id="updGo">Descargar versión nueva</button></div>`;
   if(!st.health)h+=`<div class="setup"><h2>Falta Huawei Health</h2><p>Strider arma las rutinas dentro de la app Huawei Health. Instálala y vincula tu reloj o banda Huawei.</p></div>`;
   if(!st.a11y&&st.a11yOn)h+=`<div class="setup"><h2>Vuelve a prender el permiso</h2>
     <p>Android dejó dormido el permiso de accesibilidad de Strider (pasa a veces al actualizar). Abre accesibilidad, toca <b>Strider</b>, apágalo y préndelo otra vez.</p>
@@ -625,7 +625,7 @@ function settingsHtml(){
     <button class="go alt" id="zonesBtn2">Mis zonas</button></div>
   <div class="setup"><h2>App</h2>
     <p>Versión ${esc(SET.version||'?')}. ${u.newer?'Hay una nueva: '+esc(u.latest)+'.':u.checked?'Es la más reciente.':''}${u.status?'<br>'+esc(u.status):''}</p>
-    <button class="go alt" id="updCheck">Buscar actualización</button>
+    ${u.newer?`<button class="go" id="updGo2">Descargar ${esc(u.latest)}</button>`:''}<button class="go alt" id="updCheck" ${u.newer?'style="margin-top:10px"':''}>Buscar actualización</button>
     <button class="go alt" id="tourBtn" style="margin-top:10px">Ver el tutorial</button>
     <button class="zlink" id="repoBtn">Código e instrucciones en GitHub</button></div>
   <div class="setup"><h2>Requisitos</h2>
@@ -644,7 +644,8 @@ function bindSettings(){
   on('tourBtn',startTour);
   on('repoBtn',()=>Android.openUrl('https://github.com/cxrlind7/strider'));
   on('setBtn',openSettings);
-  on('updGo',()=>{Android.updateInstall();UPD={...UPD,busy:true,status:'Descargando…'};render();setTimeout(pollUpdate,800)});
+  on('updGo',()=>{Android.updateInstall();setTimeout(pollUpdate,600)});
+  on('updGo2',()=>{Android.updateInstall();setTimeout(pollUpdate,600)});
 }
 function openSettings(){view='settings';nextAnim='detail';$('main')._h=null;render();scrollTo(0,0)}
 

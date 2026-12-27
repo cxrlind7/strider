@@ -22,7 +22,7 @@ App para Android, gratis y de código abierto.
 - **Modo automático (opcional):** al desbloquear el teléfono, Strider pasa los cambios solo.
 - **Solo correr o triatlón:** si solo corres, se ocultan natación y bici. Si haces triatlón, se ven como guía.
 - **Tutorial** la primera vez (y cuando quieras, desde Ajustes).
-- **Se actualiza sola:** te avisa cuando hay versión nueva aquí en GitHub.
+- **Avisa de versiones nuevas:** revisa este repo y te lleva a la descarga.
 
 > **Natación y bici no se pueden pasar al reloj.** Huawei Health solo acepta rutinas personalizadas de carrera. Strider te muestra esos entrenos para que te guíes, pero al reloj solo pasan carreras y caminatas.
 
@@ -41,8 +41,10 @@ App para Android, gratis y de código abierto.
 ## Instalar
 
 1. En el teléfono, abre **[Releases](https://github.com/cxrlind7/strider/releases/latest)** y descarga **`Strider.apk`**.
-2. Ábrelo. Android pedirá permiso para **instalar apps desconocidas** desde tu navegador o tus archivos: actívalo e instala.
-3. Abre Strider:
+2. Chrome dirá «Es posible que el archivo sea dañino» (lo dice con cualquier APK): toca **Descargar de todos modos**.
+3. Ábrelo. Android pedirá permiso para **instalar apps desconocidas** desde tu navegador o tus archivos: actívalo e instala.
+   - Si aparece **Google Play Protect** («Todavía no se verificó esta app»), toca **Más detalles → Instalar de todos modos**. Strider no está en Play Store y usa el permiso de accesibilidad, por eso Google lo marca; el código completo está en este repo.
+4. Abre Strider:
    1. Elige **Solo correr** o **Triatlón**.
    2. Mira el tutorial (1 minuto).
    3. **Activa el permiso de accesibilidad.** Toca «Abrir accesibilidad» → **Strider** → actívalo. Con él, Strider toca Huawei Health por ti, y solo cuando le pides pasar un entreno.
@@ -95,7 +97,7 @@ Después cambias nombres y ritmos como quieras. Con **Ritmo exacto del %**, los 
 
 ## Actualizar
 
-- **Strider:** cuando hay versión nueva, aparece una tarjeta **«Nueva versión»** → **Actualizar Strider** (Android pide confirmar). Se conservan tus zonas, tu sesión y tu historial. También: Ajustes → **Buscar actualización**, o descarga el APK de [Releases](https://github.com/cxrlind7/strider/releases/latest) e instálalo encima.
+- **Strider:** cuando hay versión nueva, aparece una tarjeta **«Nueva versión»** → **Descargar versión nueva**. Se abre la descarga; toca el archivo y luego **Actualizar** (mismos avisos que al instalar). Se conservan tus zonas, tu sesión y tu historial. También: Ajustes → **Buscar actualización**, o descarga el APK de [Releases](https://github.com/cxrlind7/strider/releases/latest) e instálalo encima.
 - **Huawei Health:** Huawei Health → **Yo → Buscar actualizaciones**.
 
 ## Problemas frecuentes
@@ -107,6 +109,7 @@ Después cambias nombres y ritmos como quieras. Con **Ritmo exacto del %**, los 
 | **«Tu sesión de TrainingPeaks venció»** | Abre Strider → Actualizar → vuelve a iniciar sesión. |
 | **«No apareció…»** al pasar un entreno | 1) Actualiza Huawei Health y Strider a la última versión. 2) No toques el teléfono mientras pasa. 3) Toca **Reintentar**. Si sigue fallando, abre un [issue](https://github.com/cxrlind7/strider/issues) con el texto de «Detalles». |
 | La rutina no llega al reloj | Revisa que el reloj esté conectado por Bluetooth a Huawei Health. La rutina queda guardada y se manda al conectarse. |
+| Play Protect dice **«Se bloqueó la app dañina»** | Desde Google Play → tu foto → Play Protect, permite instalar apps no verificadas, o al instalar usa **Más detalles → Instalar de todos modos** en lugar de «Analizar app». |
 | No aparece natación ni bici | Estás en **Solo correr**. Cámbialo en Ajustes → Qué entrenas. |
 
 ## Privacidad
