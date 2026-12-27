@@ -404,6 +404,8 @@ select{appearance:auto}
 .touring main{padding-bottom:75vh}
 .pchoice{display:block;width:100%;text-align:left;border:1.5px solid rgba(59,36,34,.12);background:var(--card2);border-radius:18px;padding:14px 16px;margin-top:12px;color:var(--ink)}
 .pchoice b{display:block;font-size:17px;font-weight:800}.pchoice small{display:block;color:var(--mute);font-size:13px;font-weight:600;margin-top:3px;line-height:1.4}
+.okline{background:#DFF3E8;color:#1E6B41}
+.warn{background:#FFE3D6;color:#9C3B2B}
 .tnext{border:0;border-radius:99px;background:var(--ink);color:#fff;font-weight:800;font-size:15px;padding:12px 22px}
 #splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:linear-gradient(160deg,#FFB08A,#F0705A 55%,#D9533F);transition:opacity .45s ease,visibility .45s}
 #splash.out{opacity:0;visibility:hidden}
@@ -1006,11 +1008,11 @@ const TOUR_STEPS=[
   {sel:'#refresh',t:'1. Conecta TrainingPeaks',x:'Toca <b>Iniciar sesión en TrainingPeaks</b>. La primera vez se abre TrainingPeaks dentro de la app para que inicies sesión. Después el botón dice <b>Actualizar</b> y Strider revisa solo cada día, a la hora que elijas.'},
   {sel:'.ent.m.hero',t:'2. Lo que toca',x:'Hoy o tu próximo entreno. Tócalo para ver cada paso con su zona y su ritmo, tal como llegará al reloj.'},
   {sel:()=>document.querySelector('.mgrid .ent.m:not(.past) .pill')?.closest('.ent')||document.querySelector('.mgrid .ent.m:not(.past)')||document.querySelector('.mgrid .ent.m'),t:'3. Tu semana',x:'Cada día con sus entrenos. Las etiquetas te dicen el estado: <b>Por pasar</b>, <b>En el reloj</b> o <b>Cambió</b> (el coach lo editó o cambiaste tus zonas).',xtri:' Natación y bici salen como guía: Huawei no deja pasarlas al reloj.'},
-  {sel:'#gow',t:'4. Pasar al reloj',x:'Un botón para toda la semana. Strider abre Huawei Health y arma cada rutina solo (unos 3 min por entreno). No toques el teléfono mientras. Al final borra las rutinas de días pasados.'},
+  {sel:()=>$('gow')||$('go')||document.querySelector('.setup .go'),t:'4. Pasar al reloj',x:'Un botón para toda la semana (aparece cuando activas el permiso de Strider). Strider abre Huawei Health y arma cada rutina solo (unos 3 min por entreno). No toques el teléfono mientras. Al final borra las rutinas de días pasados.'},
   {sel:'#zonesBtn',t:'5. Mis zonas',x:'Aquí pones tus zonas: nombre como lo escribe tu coach (Z2, AEL, Fondo…), ritmo rápido–lento, otros nombres y el % del umbral. Todo se puede cambiar.'},
   {sel:'#setBtn',t:'6. Ajustes',x:'La hora de la revisión diaria, si quieres que pase los cambios solo, tu sesión de TrainingPeaks, actualizaciones de la app y este tutorial.'},
   {sel:'.chip',t:'7. Todo en verde',x:'Si dice <b>Listo</b>, está todo. Si dice <b>Falta permiso</b>, activa la accesibilidad de Strider (te sale la tarjeta para hacerlo).'},
-  {t:'¡Listo para correr!',x:'Revisa <b>Mis zonas</b> (vienen las del coach; ajústalas a tus ritmos) y luego toca <b>Iniciar sesión en TrainingPeaks</b> (después el botón dice <b>Actualizar</b>). Puedes volver a ver esto en Ajustes.'},
+  {t:'¡Listo para correr!',x:'Revisa <b>Mis zonas</b> (vienen las del coach; ajústalas a tus ritmos), activa el permiso si falta y toca <b>Pasar al reloj</b>. Puedes volver a ver esto en Ajustes.',xnotp:' Antes, toca <b>Iniciar sesión en TrainingPeaks</b>.'},
 ];
 function demoWorkouts(){
   const ws=mondayOf(D.today),day=n=>addDays(ws,n),td=Math.round((new Date(D.today+'T12:00')-new Date(ws+'T12:00'))/864e5);
@@ -1056,7 +1058,7 @@ function showStep(){
       hole=`<div class="thole" style="left:${r.left-p}px;top:${top}px;width:${r.width+2*p}px;height:${Math.max(0,bot-top)}px"></div>`;
     }
     ov.className=el?'':'dim';
-    ov.innerHTML=`${hole}<div class="tcard" style="visibility:hidden"><div class="tdots">${dots}</div><h3>${s.t}</h3><p>${s.x}${s.xtri&&!onlyRun()?s.xtri:''}</p>
+    ov.innerHTML=`${hole}<div class="tcard" style="visibility:hidden"><div class="tdots">${dots}</div><h3>${s.t}</h3><p>${s.x}${s.xtri&&!onlyRun()?s.xtri:''}${s.xnotp&&!SET.tp?s.xnotp:''}</p>
       <div class="tbtns"><button class="tskip" id="tskip">${last?'':'Saltar'}</button><button class="tnext" id="tnext">${last?'¡Empezar!':TOUR.i?'Siguiente':'Ver cómo'}</button></div></div>`;
     // La tarjeta va donde quepa: abajo del elemento, arriba, o sobre la parte de abajo de la pantalla.
     const c=ov.querySelector('.tcard'),ch=c.offsetHeight;
