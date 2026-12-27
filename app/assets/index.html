@@ -296,7 +296,8 @@ button:active{transform:scale(.97)}
 html,body{background:linear-gradient(170deg,#FFF4EC 0%,#FFE6DB 60%,#FFD9CC 100%) fixed;color:var(--ink);font-family:"Jak",system-ui,sans-serif}
 body *{font-family:inherit}
 .ico{display:none!important}
-.okmark .ico,.done .ico{display:inline-block!important}
+.okmark .ico,.done .ico,.go .ico{display:inline-block!important}
+.go .ico{width:20px;height:20px;stroke-width:2.2}
 .okmark .ico{color:#fff;width:26px;height:26px}
 .sym{flex:none;display:inline-block;vertical-align:middle}
 .stag{display:inline-flex;align-items:center;gap:6px}
@@ -526,6 +527,7 @@ const I={
   back:svg('<path d="M15 5l-7 7 7 7"/>',18), check:svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',18),
   clean:svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'), retry:svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
   share:svg('<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',18),
+  gauge:svg('<path d="M4.5 18a9 9 0 1 1 15 0"/><path d="M12 14l4-4"/><circle cx="12" cy="14" r="1.2"/>'),
 };
 // solo reemplaza el HTML si cambió (para que las animaciones no se repitan cada segundo)
 function setH(el,html){if(el._h===html)return false;el._h=html;el.innerHTML=html;return true}
@@ -752,7 +754,7 @@ function weekHtml(ready){
       h+=`<button class="go alt" style="margin-top:16px" id="clean" ${ready?'':'disabled'}>${I.clean} Quitar del reloj ${rm.length===1?'1 carrera':rm.length+' carreras'} que el coach quitó</button>`;
     }
   }
-  h+=`<button class="go alt" style="margin-top:16px" id="zonesBtn">${I.watch} Mis zonas de ritmo</button>`;
+  h+=`<button class="go alt" style="margin-top:16px" id="zonesBtn">${I.gauge} Mis zonas de ritmo</button>`;
   return h;
 }
 
