@@ -40,6 +40,10 @@ App para Android, gratis y de código abierto.
 
 ## Instalar
 
+**Video paso a paso (2 min):** [ver / descargar el video](https://github.com/cxrlind7/strider/raw/main/docs/Strider-instalacion.mp4)
+
+<a href="https://github.com/cxrlind7/strider/raw/main/docs/Strider-instalacion.mp4"><img src="docs/video.png" width="200" alt="Video: cómo instalar Strider"></a>
+
 > **Importante:** Google Play Protect **bloquea** instalar desde el navegador apps que usan el permiso de accesibilidad («Se bloqueó la app para proteger tu dispositivo», sin opción de seguir). Strider lo necesita para tocar Huawei Health por ti. Por eso hay que apagar el análisis de Play Protect **solo mientras instalas** y prenderlo al terminar. El código completo está en este repo.
 
 1. **Apaga Play Protect un momento:** abre **Play Store** → toca tu foto (arriba a la derecha) → **Play Protect** → ⚙ (arriba a la derecha) → apaga **«Analizar apps con Play Protect»** → **Desactivar**.
@@ -51,7 +55,8 @@ App para Android, gratis y de código abierto.
    2. Elige **Solo correr** o **Triatlón**.
    3. Mira el tutorial (1 minuto). Permite el **Bluetooth** (para ver si tu reloj está conectado) y las **notificaciones** (avisos de cambios).
    4. **Activa el permiso de accesibilidad.** Toca «Abrir accesibilidad» → **Strider** → actívalo. Con él, Strider toca Huawei Health por ti, y solo cuando le pides pasar un entreno.
-      - Si sale **«Configuración restringida»** (Android 13 o más nuevo): ve a Ajustes del teléfono → Apps → Strider → menú ⋮ (arriba a la derecha) → **Permitir configuración restringida**, y vuelve a activar el permiso.
+      - Si sale **«A la app se le negó el acceso»** / **«Configuración restringida»** (normal en Android 13 o más nuevo): toca **Cerrar**, ve a Ajustes del teléfono → Apps → **Strider** → menú **⋮** (arriba a la derecha) → **Permitir configuración restringida** → pon tu huella o PIN. Luego vuelve a Accesibilidad → Strider → actívalo → **Permitir**.
+      - El menú ⋮ **solo aparece después de intentar activar el permiso una vez**. Si no lo ves, primero intenta activarlo en Accesibilidad.
    5. **Revisa tus zonas:** ya vienen las del coach (AER · AEL · AEM · UAN · AEI · PAE). Ajusta los ritmos a tu nivel (ver abajo).
 
 <p>
