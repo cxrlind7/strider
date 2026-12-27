@@ -309,6 +309,11 @@ body *{font-family:inherit}
 .brand,.wnav .lbl b,.dd .dn,.tile .n,.head .title,.mday,.ent.m .mt,.ent.m.hero .lead,.zhead h2{font-family:"Jak";letter-spacing:-.02em}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:28px}
 .brand .logo{width:36px;height:36px;flex:none}.brand i{font-style:normal;color:var(--accent)}
+.brand .name{display:flex;flex-direction:column;gap:3px;line-height:1}
+.by{display:flex;align-items:center;gap:6px;font-family:"Jak";font-size:11px;font-weight:600;letter-spacing:0;color:var(--ink);opacity:.7}
+.by img{width:104px;height:auto;display:block}
+.sp-in .by{justify-content:center;margin-top:14px;opacity:.85;animation:rise .5s .55s var(--ease) both}.sp-in .by img{width:130px}
+.wl-in .by{margin:-2px 0 12px;animation:rise .45s .1s var(--ease) both}.wl-in .by img{width:130px}
 .hello{color:var(--mute);font-weight:600}
 .chip{font-weight:700}
 .wnav .lbl b{font-weight:800;font-size:22px}.wnav .lbl small{color:var(--mute)}
@@ -433,10 +438,11 @@ select{appearance:auto}
 <body>
 <div id="splash" aria-hidden="true"><div class="sp-in">
   <svg class="sp-logo" viewBox="0 0 64 64"><defs><linearGradient id="slg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08a"/><stop offset=".55" stop-color="#f0705a"/><stop offset="1" stop-color="#d9533f"/></linearGradient></defs><rect width="64" height="64" rx="19" fill="url(#slg)"/><path class="sp-s" d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round"/><path class="sp-d" d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#f0705a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3.2 3.4"/></svg>
-  <div class="sp-name">Str<i>i</i>der</div><div class="sp-tag">Tu plan, en tu muñeca</div></div></div>
+  <div class="sp-name">Str<i>i</i>der</div><div class="sp-tag">Tu plan, en tu muñeca</div><div class="by">by <img src="km42.svg" alt="Kilometro42"></div></div></div>
 <div id="welcome" hidden><div class="wl-in">
   <svg class="wl-logo" viewBox="0 0 64 64"><defs><linearGradient id="wlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08a"/><stop offset=".55" stop-color="#f0705a"/><stop offset="1" stop-color="#d9533f"/></linearGradient></defs><rect width="64" height="64" rx="19" fill="url(#wlg)"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#f0705a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3.2 3.4"/></svg>
   <h1>Bienvenido a Str<i>i</i>der</h1>
+  <div class="by">by <img src="km42.svg" alt="Kilometro42"></div>
   <p class="wl-lead">Los entrenos que tu coach te carga en TrainingPeaks, en tu reloj Huawei, con tus ritmos por zona.</p>
   <ul class="wl-list">
     <li><b>1</b><span>Inicia sesión con tu cuenta de TrainingPeaks. Solo una vez.</span></li>
@@ -449,7 +455,7 @@ select{appearance:auto}
 </div></div>
 <main>
   <div class="top">
-    <div><div class="hello" id="hello"></div><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08a"/><stop offset=".55" stop-color="#f0705a"/><stop offset="1" stop-color="#d9533f"/></linearGradient></defs><rect width="64" height="64" rx="19" fill="url(#lg)"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#f0705a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3.2 3.4"/></svg><span>Str<i>i</i>der</span></div></div>
+    <div><div class="hello" id="hello"></div><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08a"/><stop offset=".55" stop-color="#f0705a"/><stop offset="1" stop-color="#d9533f"/></linearGradient></defs><rect width="64" height="64" rx="19" fill="url(#lg)"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#f0705a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3.2 3.4"/></svg><span class="name"><span>Str<i>i</i>der</span><span class="by">by <img src="km42.svg" alt="Kilometro42"></span></span></div></div>
     <div class="tright"><div class="chip"><span class="dot" id="dot"></span><span id="st">…</span></div><button class="gear" id="setBtn" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   </div>
   <div class="devs" id="devs"></div>

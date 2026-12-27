@@ -23,6 +23,13 @@ a{color:var(--deep)}a:hover{color:var(--ink)}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 0}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
 .brand i{font-style:normal;color:var(--coral)}
+.brand .name{display:flex;flex-direction:column;gap:4px;line-height:1}
+.brand .by{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--soft);letter-spacing:0}
+.brand .by img{width:120px;height:auto;display:block}
+.detect{display:none;align-items:center;gap:8px;margin:0 0 14px;font-weight:700;font-size:14px;color:var(--deep)}
+.detect.on{display:flex}
+.btn small{font-weight:600;font-size:13px;opacity:.75}
+.which{margin:14px 0 0;font-size:14px;color:var(--mute);max-width:520px}
 nav{display:flex;gap:22px;flex-wrap:wrap;font-weight:700;font-size:15px}
 nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--deep)}
 .hero{display:flex;flex-wrap:wrap;gap:56px;align-items:center;padding:48px 0 72px}
@@ -82,7 +89,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-s
   <header>
     <a class="brand" href="#">
       <img src="icon.svg" width="36" height="36" alt="">
-      <span>Str<i>i</i>der</span>
+      <span class="name"><span>Str<i>i</i>der</span><span class="by">by <img src="km42.svg" alt="Kilometro42"></span></span>
     </a>
     <nav>
       <a href="#video">Video</a>
@@ -98,14 +105,19 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-s
         <span class="pill">Gratis · Android · Código abierto</span>
         <h1>Tu plan de TrainingPeaks, en tu reloj Huawei.</h1>
         <p class="lead">Strider lee los entrenos que te carga tu coach y arma cada rutina en Huawei Health con tus ritmos por zona. Sin copiar nada a mano.</p>
-        <div class="btns">
-          <a class="btn main" href="https://github.com/cxrlind7/strider/releases/latest/download/Strider.apk">
+        <p class="detect" id="detect"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span></span></p>
+        <div class="btns" id="descargar">
+          <a class="btn main" id="dl-huawei" href="https://github.com/cxrlind7/strider/releases/latest/download/Strider.apk">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
-            Descargar Strider.apk
+            Para Huawei <small data-ver="huawei"></small>
           </a>
-          <a class="btn ghost" href="#video">Ver cómo se instala</a>
+          <a class="btn main" id="dl-android" href="https://github.com/cxrlind7/strider/releases/latest/download/Strider.apk">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+            Para Android <small data-ver="android"></small>
+          </a>
         </div>
-        <p class="meta" id="ver">Última versión · Android 8 o más nuevo</p>
+        <p class="which">¿No sabes cuál? Si tu teléfono es Huawei (EMUI o HarmonyOS), usa «Para Huawei». Cualquier otro Android (Pixel, Samsung, Motorola, Xiaomi…), «Para Android». Android 8 o más nuevo.</p>
+        <p class="meta"><a href="#video">Ver cómo se instala</a></p>
       </div>
       <div class="art">
         <div class="ring" aria-hidden="true"></div>
@@ -170,6 +182,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-s
       <div class="faq">
         <details><summary>Dice «Se bloqueó la app» al instalar</summary><p>Es Google Play Protect: bloquea apps descargadas que usan el permiso de accesibilidad. Abre Play Store → tu foto → Play Protect → engrane → pausa «Analizar las apps con Play Protect», instala Strider y vuelve a prenderlo (o se prende solo al día siguiente).</p></details>
         <details><summary>Dice «Configuración restringida» al activar el permiso</summary><p>Toca Cerrar. Ve a Ajustes → Apps → Strider → ⋮ (arriba a la derecha) → «Permitir configuración restringida» y pon tu huella o PIN. Luego vuelve a Accesibilidad → Strider y actívalo. El menú ⋮ aparece solo después de intentar activar el permiso una vez.</p></details>
+        <details><summary>Tengo un teléfono Huawei: ¿cómo lo instalo?</summary><p>Descarga «Para Huawei». Si te pregunta, permite instalar apps de tu navegador. Para el permiso ve a Ajustes → Accesibilidad → Accesibilidad → Apps descargadas → Strider y actívalo. En Huawei no hace falta pausar Play Protect.</p></details>
         <details><summary>¿Strider guarda mi contraseña de TrainingPeaks?</summary><p>No. Inicias sesión en la página oficial de TrainingPeaks, abierta dentro de la app, y la sesión queda en tu teléfono. No hay servidores de Strider.</p></details>
         <details><summary>¿Funciona con mi reloj?</summary><p>Con cualquier reloj o banda Huawei que acepte rutinas de carrera personalizadas en Huawei Health: Watch Fit, Watch GT, Watch 4/5, Watch D, Band y otros.</p></details>
         <details><summary>¿Cómo actualizo Strider?</summary><p>Cuando hay versión nueva, Strider te muestra una tarjeta para descargarla. Las actualizaciones no necesitan pausar Play Protect y conservan tus zonas y tu sesión.</p></details>
@@ -178,26 +191,47 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-s
 
     <section class="final">
       <h2 style="margin-bottom:18px">¿Listo para correr?</h2>
-      <a class="btn coral" href="https://github.com/cxrlind7/strider/releases/latest/download/Strider.apk">Descargar Strider.apk</a>
+      <a class="btn coral" href="#descargar">Descargar Strider</a>
     </section>
   </main>
 
   <footer>
-    <span>Strider no está afiliado a Huawei ni a TrainingPeaks.</span>
+    <span>Strider by Kilometro42 Running Club · no está afiliado a Huawei ni a TrainingPeaks.</span>
     <span>Código abierto · MIT · <a href="https://github.com/cxrlind7/strider">github.com/cxrlind7/strider</a></span>
   </footer>
 </div>
 <script>
-// Muestra el número de la última versión (si GitHub responde; si no, el texto se queda como está).
-fetch('https://api.github.com/repos/cxrlind7/strider/releases/latest')
-  .then(r => r.ok ? r.json() : null)
-  .then(j => {
-    if (!j) return;
-    const apk = (j.assets || []).find(a => /\.apk$/i.test(a.name));
-    const kb = apk ? ' · ' + Math.round(apk.size / 1024) + ' KB' : '';
-    document.getElementById('ver').textContent = 'Versión ' + j.tag_name.replace(/^v/, '') + kb + ' · Android 8 o más nuevo';
-  })
-  .catch(() => {});
+// Versión de cada canal (si GitHub responde; si no, los botones se quedan sin número).
+// Cada canal apunta a 'latest' o a una versión fija ('tags/v2.0.10') mientras se prueba solo en un tipo de teléfono.
+const CANAL = { huawei: 'latest', android: 'latest' };
+for (const [k, rel] of Object.entries(CANAL))
+  fetch('https://api.github.com/repos/cxrlind7/strider/releases/' + rel)
+    .then(r => r.ok ? r.json() : null)
+    .then(j => { if (j) document.querySelector('[data-ver="' + k + '"]').textContent = j.tag_name.replace(/^v/, ''); })
+    .catch(() => {});
+
+// ¿Es un Huawei? Navegador de Huawei, marca en el agente, o el modelo (LMR-LX9, STK-LX3…) que da Chrome.
+async function huawei() {
+  const ua = navigator.userAgent;
+  if (!/Android|HarmonyOS/i.test(ua)) return null;              // en la compu: no se sabe
+  if (/HuaweiBrowser|HUAWEI|HarmonyOS|EMUI/i.test(ua)) return true;
+  if (/;\s*[A-Z]{3}-[A-Z]{1,3}\d{1,3}[A-Z]?/.test(ua)) return true;
+  try {
+    const m = (await navigator.userAgentData.getHighEntropyValues(['model'])).model || '';
+    if (/HUAWEI|^[A-Z]{3}-[A-Z]{1,3}\d/i.test(m)) return true;
+  } catch (e) {}
+  return false;
+}
+huawei().then(h => {
+  if (h === null) return;                                        // sin saber: los dos iguales
+  const mine = document.getElementById(h ? 'dl-huawei' : 'dl-android');
+  const other = document.getElementById(h ? 'dl-android' : 'dl-huawei');
+  other.classList.replace('main', 'ghost');
+  mine.parentNode.prepend(mine);
+  const d = document.getElementById('detect');
+  d.querySelector('span').textContent = h ? 'Detectamos un teléfono Huawei' : 'Detectamos un teléfono Android';
+  d.classList.add('on');
+});
 </script>
 </body>
 </html>
