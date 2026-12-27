@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strider · tu plan de TrainingPeaks en tu reloj Huawei</title>
+<meta name="description" content="Strider pasa a tu reloj Huawei los entrenos que tu coach te carga en TrainingPeaks, con tus ritmos por zona. Gratis, para Android.">
+<meta property="og:title" content="Strider">
+<meta property="og:description" content="Tu plan de TrainingPeaks, en tu reloj Huawei. Gratis, para Android.">
+<meta property="og:image" content="https://cxrlind7.github.io/strider/semana.png">
+<meta name="theme-color" content="#FFF4EC">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3B2422;--mute:#6E4E49;--soft:#9A7670;--coral:#F0705A;--deep:#D9533F;--peach:#FFE3D6;--card:#fff;--shadow:0 6px 18px rgba(200,90,60,.10)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:linear-gradient(170deg,#FFF4EC 0%,#FFE6DB 55%,#FFD9CC 100%) fixed;-webkit-font-smoothing:antialiased}
+a{color:var(--deep)}a:hover{color:var(--ink)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.brand i{font-style:normal;color:var(--coral)}
+nav{display:flex;gap:22px;flex-wrap:wrap;font-weight:700;font-size:15px}
+nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--deep)}
+.hero{display:flex;flex-wrap:wrap;gap:56px;align-items:center;padding:48px 0 72px}
+.hero .txt{flex:1 1 460px;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:99px;padding:8px 14px;font-weight:700;font-size:13px;color:var(--deep);box-shadow:var(--shadow)}
+h1{margin:20px 0 16px;font-size:clamp(40px,6vw,64px);line-height:1.02;font-weight:800;letter-spacing:-.03em}
+.lead{margin:0 0 28px;font-size:clamp(17px,2vw,20px);line-height:1.5;color:var(--mute);max-width:520px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;border-radius:99px;transition:transform .12s ease,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn.main{background:var(--ink);color:#fff;font-size:18px;padding:18px 28px;box-shadow:0 12px 24px rgba(59,36,34,.2)}
+.btn.main:hover{color:#fff;box-shadow:0 16px 30px rgba(59,36,34,.28)}
+.btn.ghost{color:var(--ink);font-size:16px;padding:16px 22px;border:1.5px solid rgba(59,36,34,.16);background:rgba(255,255,255,.6)}
+.btn.coral{background:var(--coral);color:#fff;font-size:18px;padding:18px 30px;box-shadow:0 12px 24px rgba(217,83,63,.3)}
+.btn.coral:hover{color:#fff}
+.meta{margin:14px 0 0;font-size:13px;color:var(--soft)}
+.hero .art{flex:1 1 360px;min-width:0;display:flex;justify-content:center;position:relative}
+.ring{position:absolute;width:360px;height:360px;border-radius:50%;border:40px solid var(--peach);top:40px;right:10px}
+.phone{position:relative;width:min(300px,80vw);border-radius:36px;border:10px solid var(--ink);box-shadow:0 30px 60px rgba(120,40,20,.25);display:block}
+section{padding:0 0 80px}
+h2{margin:0 0 12px;font-size:clamp(30px,4vw,40px);line-height:1.1;letter-spacing:-.02em;font-weight:800}
+.card{background:#fff;border-radius:32px;box-shadow:0 12px 30px rgba(200,90,60,.12);padding:clamp(24px,4vw,40px)}
+.video{display:flex;flex-wrap:wrap;gap:40px;align-items:center}
+.video .txt{flex:1 1 360px;min-width:0}
+.kicker{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--deep)}
+.video p{margin:0 0 20px;font-size:17px;line-height:1.6;color:var(--mute)}
+.video ol{margin:0;padding-left:20px;font-size:16px;line-height:1.9;font-weight:600}
+.video .player{flex:1 1 300px;min-width:0;display:flex;justify-content:center}
+video{width:min(300px,80vw);aspect-ratio:720/1616;border-radius:28px;background:var(--coral);box-shadow:0 20px 44px rgba(120,40,20,.22);display:block}
+.dl-video{display:block;text-align:center;margin-top:12px;font-size:14px;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px}
+.step{background:#fff;border-radius:24px;padding:28px;box-shadow:var(--shadow)}
+.num{width:44px;height:44px;border-radius:50%;background:var(--peach);color:var(--deep);font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center}
+.step h3{margin:16px 0 8px;font-size:20px;font-weight:800}
+.step p{margin:0;font-size:15px;line-height:1.6;color:var(--mute)}
+.shots{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.shots img{width:min(240px,42vw);border-radius:28px;border:8px solid var(--ink);box-shadow:0 18px 36px rgba(120,40,20,.18)}
+.req{background:var(--ink);color:#fff;border-radius:32px;padding:clamp(24px,4vw,40px);display:flex;flex-wrap:wrap;gap:32px}
+.req .a{flex:1 1 320px;min-width:0}.req .a p{margin:0;font-size:16px;line-height:1.6;color:#F3D9CF}
+.req ul{flex:1 1 420px;min-width:0;margin:0;padding-left:20px;font-size:16px;line-height:2;font-weight:600}
+.req a{color:#FFB08A}
+.faq{display:grid;gap:12px;margin-top:24px}
+details{background:#fff;border-radius:20px;padding:18px 22px;box-shadow:var(--shadow)}
+summary{cursor:pointer;font-weight:800;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--deep);font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:12px 0 0;font-size:15px;line-height:1.6;color:var(--mute)}
+.final{text-align:center}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--soft);border-top:1px solid rgba(59,36,34,.1);padding:24px 0 40px}
+@media (max-width:600px){nav{gap:16px;font-size:14px}.ring{width:260px;height:260px;border-width:30px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#">
+      <img src="icon.svg" width="36" height="36" alt="">
+      <span>Str<i>i</i>der</span>
+    </a>
+    <nav>
+      <a href="#video">Video</a>
+      <a href="#como">Cómo funciona</a>
+      <a href="#requisitos">Requisitos</a>
+      <a href="https://github.com/cxrlind7/strider">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="txt">
+        <span class="pill">Gratis · Android · Código abierto</span>
+        <h1>Tu plan de TrainingPeaks, en tu reloj Huawei.</h1>
+        <p class="lead">Strider lee los entrenos que te carga tu coach y arma cada rutina en Huawei Health con tus ritmos por zona. Sin copiar nada a mano.</p>
+        <div class="btns">
+          <a class="btn main" href="https://github.com/cxrlind7/strider/releases/latest/download/Strider.apk">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+            Descargar Strider.apk
+          </a>
+          <a class="btn ghost" href="#video">Ver cómo se instala</a>
+        </div>
+        <p class="meta" id="ver">Última versión · Android 8 o más nuevo</p>
+      </div>
+      <div class="art">
+        <div class="ring" aria-hidden="true"></div>
+        <img class="phone" src="semana.png" alt="Pantalla de Strider con la semana de entrenos">
+      </div>
+    </div>
+
+    <section id="video">
+      <div class="card video">
+        <div class="txt">
+          <div class="kicker">Video · 2 minutos</div>
+          <h2 style="margin-top:10px">Instálala tú solo, paso a paso</h2>
+          <p>Desde la descarga hasta el permiso de accesibilidad. Android pide un par de confirmaciones porque Strider no está en Play Store; el video te dice qué tocar en cada una.</p>
+          <ol>
+            <li>Pausa Play Protect un momento</li>
+            <li>Descarga e instala el APK</li>
+            <li>Inicia sesión con TrainingPeaks</li>
+            <li>Activa el permiso de Strider</li>
+          </ol>
+        </div>
+        <div class="player">
+          <div>
+            <video controls playsinline preload="metadata" poster="video.png">
+              <source src="Strider-instalacion.mp4" type="video/mp4">
+            </video>
+            <a class="dl-video" href="Strider-instalacion.mp4" download>Descargar el video</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="como">
+      <h2>Cómo funciona</h2>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h3>Conecta TrainingPeaks</h3><p>Inicias sesión una vez. Strider revisa tu semana cada día y te avisa si el coach cambió algo.</p></div>
+        <div class="step"><div class="num">2</div><h3>Tus ritmos por zona</h3><p>Cada paso llega con el rango de su zona: AER, AEL, AEM, UAN, AEI, PAE o las que tú definas.</p></div>
+        <div class="step"><div class="num">3</div><h3>Pasar al reloj</h3><p>Un botón para toda la semana. Strider arma las rutinas en Huawei Health y llegan a tu reloj.</p></div>
+      </div>
+      <div class="shots">
+        <img src="detalle.png" alt="Detalle de un entreno con sus ritmos" loading="lazy">
+        <img src="zonas.png" alt="Editor de zonas de ritmo" loading="lazy">
+      </div>
+    </section>
+
+    <section id="requisitos">
+      <div class="req">
+        <div class="a">
+          <h2>Lo que necesitas</h2>
+          <p>Natación y bici se ven en Strider como guía; Huawei no deja pasarlas al reloj.</p>
+        </div>
+        <ul>
+          <li>Teléfono Android 8 o más nuevo, en español</li>
+          <li>Huawei Health actualizado, con tu reloj o banda Huawei vinculado</li>
+          <li>Cuenta de TrainingPeaks con los entrenos de tu coach</li>
+          <li>Strider en su última versión</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="preguntas">
+      <h2>Preguntas frecuentes</h2>
+      <div class="faq">
+        <details><summary>Dice «Se bloqueó la app» al instalar</summary><p>Es Google Play Protect: bloquea apps descargadas que usan el permiso de accesibilidad. Abre Play Store → tu foto → Play Protect → engrane → pausa «Analizar las apps con Play Protect», instala Strider y vuelve a prenderlo (o se prende solo al día siguiente).</p></details>
+        <details><summary>Dice «Configuración restringida» al activar el permiso</summary><p>Toca Cerrar. Ve a Ajustes → Apps → Strider → ⋮ (arriba a la derecha) → «Permitir configuración restringida» y pon tu huella o PIN. Luego vuelve a Accesibilidad → Strider y actívalo. El menú ⋮ aparece solo después de intentar activar el permiso una vez.</p></details>
+        <details><summary>¿Strider guarda mi contraseña de TrainingPeaks?</summary><p>No. Inicias sesión en la página oficial de TrainingPeaks, abierta dentro de la app, y la sesión queda en tu teléfono. No hay servidores de Strider.</p></details>
+        <details><summary>¿Funciona con mi reloj?</summary><p>Con cualquier reloj o banda Huawei que acepte rutinas de carrera personalizadas en Huawei Health: Watch Fit, Watch GT, Watch 4/5, Watch D, Band y otros.</p></details>
+        <details><summary>¿Cómo actualizo Strider?</summary><p>Cuando hay versión nueva, Strider te muestra una tarjeta para descargarla. Las actualizaciones no necesitan pausar Play Protect y conservan tus zonas y tu sesión.</p></details>
+      </div>
+    </section>
+
+    <section class="final">
+      <h2 style="margin-bottom:18px">¿Listo para correr?</h2>
+      <a class="btn coral" href="https://github.com/cxrlind7/strider/releases/latest/download/Strider.apk">Descargar Strider.apk</a>
+    </section>
+  </main>
+
+  <footer>
+    <span>Strider no está afiliado a Huawei ni a TrainingPeaks.</span>
+    <span>Código abierto · MIT · <a href="https://github.com/cxrlind7/strider">github.com/cxrlind7/strider</a></span>
+  </footer>
+</div>
+<script>
+// Muestra el número de la última versión (si GitHub responde; si no, el texto se queda como está).
+fetch('https://api.github.com/repos/cxrlind7/strider/releases/latest')
+  .then(r => r.ok ? r.json() : null)
+  .then(j => {
+    if (!j) return;
+    const apk = (j.assets || []).find(a => /\.apk$/i.test(a.name));
+    const kb = apk ? ' · ' + Math.round(apk.size / 1024) + ' KB' : '';
+    document.getElementById('ver').textContent = 'Versión ' + j.tag_name.replace(/^v/, '') + kb + ' · Android 8 o más nuevo';
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
