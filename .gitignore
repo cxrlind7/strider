@@ -1,0 +1,7 @@
+# compilados y llave de firma (NUNCA se suben)
+app/build/
+*.apk
+*.idsig
+*.keystore
+*.jks
+node_modules/

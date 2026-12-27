@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strider</title>
+<style>
+:root{
+  --bg:#151513;--bg2:#1c1b18;--card:#23221f;--card2:#2b2a26;--ink:#f1efe9;--mute:#a19e94;--line:#34322d;
+  --run:#e8622c;--bike:#3a86d4;--swim:#1fa59a;--walk:#8a6fd1;--ok:#46b276;--bad:#e0644f;
+  --aer:#7d8b99;--ael:#46b276;--aem:#e3b23c;--uan:#e8822c;--aei:#d9483b;--pae:#8e5bd6;
+  --shadow:0 8px 22px rgba(0,0,0,.38),0 2px 6px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 320px);color:var(--ink);font:16px/1.45 system-ui,sans-serif;min-height:100%}
+main{max-width:560px;margin:0 auto;padding:16px 16px 110px}
+button{font:inherit;cursor:pointer}
+button:active{transform:translateY(1px)}
+
+/* encabezado */
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 16px}
+.hello{font-size:13px;color:var(--mute)}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);font-size:13px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bad)}
+.dot.on{background:var(--ok)}
+
+/* dispositivos */
+.devs{display:flex;gap:8px;margin:-4px 0 14px;flex-wrap:wrap}
+.dev{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:14px;background:var(--card);box-shadow:0 3px 8px rgba(0,0,0,.3);font-size:13px;font-weight:650}
+.dev .dot{width:8px;height:8px}
+.dev small{color:var(--mute);font-weight:500}
+.dev.btn{border:0;color:var(--ink)}
+.warn{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:rgba(224,100,79,.14);color:#f0a091;font-size:13px;font-weight:600}
+.okline{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:rgba(70,178,118,.13);color:#7fd3a3;font-size:13px;font-weight:600}
+
+/* semana */
+.wnav{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.wnav .lbl{flex:1;text-align:center}
+.wnav .lbl b{display:block;font-size:17px;font-weight:800}
+.wnav .lbl small{color:var(--mute);font-size:12px;font-weight:600}
+.zhead{margin:6px 2px 14px}
+.zhead small{color:var(--mute);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.zhead h2{font:800 34px/1.05 inherit;margin:2px 0 12px}
+.zref{display:flex;gap:8px}
+.zref span{flex:1;background:var(--card);border-radius:14px;padding:10px 12px;color:var(--mute);font-size:11px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.28)}
+.zref b{display:block;color:var(--ink);font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.zspec{position:relative;background:var(--card);border-radius:22px;padding:30px 12px 10px;box-shadow:var(--shadow)}
+.zgrid{position:absolute;left:118px;right:24px;top:10px;bottom:10px;pointer-events:none}
+.zgrid i{position:absolute;top:0;bottom:0;border-left:1px dashed rgba(255,255,255,.08)}
+.zgrid em{position:absolute;top:0;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:700;color:var(--mute)}
+.zrow{position:relative;display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--ink);padding:9px 8px;border-radius:16px;transition:background .2s}
+.zrow.open{background:color-mix(in srgb,var(--zc) 16%,var(--card));border-radius:16px 16px 0 0}
+.zl{width:92px;flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.zk{font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;background:var(--zc);color:#151513}
+.zlane{position:relative;flex:1;height:16px;margin-right:10px}
+.zbarx{position:absolute;top:0;bottom:0;border-radius:8px;background:var(--zc);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.zr{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;position:relative;color:var(--ink);opacity:.9}
+.zr u{position:absolute;right:-6px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--zc)}
+.zedit{position:relative;margin:0 0 8px;padding:6px 12px 14px;border-radius:0 0 16px 16px;background:color-mix(in srgb,var(--zc) 16%,var(--card))}
+.zname{font-size:13px;font-weight:800;margin:0 0 10px 2px}.zname span{color:var(--mute);font-weight:700}
+.zpair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zend small{display:block;color:var(--mute);font-size:11px;font-weight:700;margin:0 0 4px 4px}
+.zstep{display:flex;align-items:center;background:rgba(0,0,0,.28);border-radius:14px;padding:4px}
+.zstep b{flex:1;text-align:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.zstep button{width:42px;height:42px;border:0;border-radius:11px;background:rgba(255,255,255,.08);color:var(--ink);font-size:22px;font-weight:800;touch-action:none;user-select:none}
+.zstep button:active{transform:scale(.94)}
+.zlink{display:block;margin:12px auto 0;border:0;background:none;color:var(--mute);font-size:13px;font-weight:700;text-decoration:underline}
+.nb{width:44px;height:44px;border:0;border-radius:14px;background:var(--card);color:var(--ink);font-size:22px;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.nb:disabled{opacity:.3;box-shadow:none}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.tile{background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:0 3px 8px rgba(0,0,0,.3);border-top:3px solid var(--line)}
+.tile.run{border-color:var(--run)}.tile.bike{border-color:var(--bike)}.tile.swim{border-color:var(--swim)}.tile.walk,.tile.other{border-color:var(--walk)}
+.tile .k{font-size:12px;color:var(--mute);font-weight:700}
+.tile .n{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.tile .n small{font-size:12px;color:var(--mute);font-weight:600}
+.days{display:flex;flex-direction:column;gap:8px}
+.drow{display:flex;gap:10px;align-items:stretch}
+.dd{width:48px;flex:none;border-radius:14px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.dd .wd{font-size:11px;color:var(--mute);text-transform:uppercase;font-weight:800}
+.dd .dn{font-size:19px;font-weight:800;line-height:1.1}
+.drow.today .dd{background:var(--run);color:#fff}
+.drow.today .dd .wd{color:#fff}
+.drow.past{opacity:.5}
+.ents{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.ent{width:100%;border:0;text-align:left;color:var(--ink);background:var(--card);border-radius:14px;padding:10px 12px 9px;box-shadow:0 3px 8px rgba(0,0,0,.3);border-left:4px solid var(--line);display:block}
+.ent.run{border-left-color:var(--run)}.ent.bike{border-left-color:var(--bike)}.ent.swim{border-left-color:var(--swim)}.ent.walk,.ent.other{border-left-color:var(--walk)}
+.ent .r1{display:flex;align-items:center;gap:8px}
+.ent .eic{font-size:18px}
+.ent .et{flex:1;min-width:0;font-weight:750;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ent .em{font-size:12px;color:var(--mute);margin:2px 0 0 26px}
+.restday{flex:1;border-radius:14px;border:1px dashed var(--line);color:var(--mute);font-size:13px;display:flex;align-items:center;padding:0 14px;min-height:46px}
+.pill{font-size:11px;font-weight:800;padding:4px 8px;border-radius:99px;white-space:nowrap;flex:none}
+.pill.ok{background:rgba(70,178,118,.16);color:#7fd3a3}
+.pill.todo{background:rgba(232,98,44,.18);color:#f39a72}
+.pill.chg{background:rgba(227,178,60,.18);color:#efc964}
+.zbar{display:flex;height:6px;border-radius:99px;overflow:hidden;margin:7px 0 0 26px;gap:2px}
+.zbar i{display:block;height:100%;background:var(--card2)}
+
+/* detalle */
+.back{border:0;background:var(--card);color:var(--ink);border-radius:14px;padding:10px 16px;font-weight:750;box-shadow:0 3px 8px rgba(0,0,0,.3);margin-bottom:12px}
+.sports{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto}
+.sp{border:0;border-radius:12px;padding:9px 14px;background:var(--card);color:var(--ink);font-weight:650;box-shadow:0 3px 8px rgba(0,0,0,.3);white-space:nowrap}
+.sp.sel{background:var(--ink);color:var(--bg)}
+
+/* progreso */
+.jobc{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:14px}
+.jobc .x{float:right;border:0;background:none;color:var(--mute);font-size:18px;padding:0 0 0 10px}
+
+/* tarjeta */
+.card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.head{padding:18px 18px 16px;color:#fff;display:flex;gap:14px;align-items:center}
+.head.run{background:linear-gradient(135deg,#ee6d36,#d9531f)}
+.head.bike{background:linear-gradient(135deg,#4692de,#2f72bd)}
+.head.swim{background:linear-gradient(135deg,#27b3a7,#16897f)}
+.badge{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:28px;flex:none}
+.head .when{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.9}
+.head .title{font-size:22px;font-weight:800;line-height:1.15}
+.head .dur{font-size:13px;opacity:.92;margin-top:2px}
+.body{padding:8px 16px 18px}
+.step{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step .t{flex:1;min-width:0}
+.step .t b{display:block;font-weight:650;font-size:15px}
+.step .t small{color:var(--mute);font-size:12px}
+.step .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:650;font-size:15px;white-space:nowrap}
+.step .v small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.z{font-size:11px;font-weight:800;padding:4px 7px;border-radius:8px;color:#1a1a1a;min-width:42px;text-align:center;flex:none}
+.z.none{background:var(--card2);color:var(--mute)}
+.rep{margin:10px 0 4px;border-radius:14px;background:var(--card2);padding:4px 12px 2px}
+.rep .rh{font-weight:800;color:var(--run);font-size:13px;padding:8px 0 2px}
+.rep .step{border-color:#3b3934}
+.swimline{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.swimline:last-child{border-bottom:0}
+.swimline .n{color:var(--swim);font-weight:800;min-width:22px}
+.info{margin:6px 0 2px;padding:12px 14px;border-radius:14px;background:var(--card2);color:var(--mute);font-size:13px}
+
+.actions{padding:0 16px 18px}
+.go{width:100%;border:0;border-radius:16px;padding:17px;font-size:18px;font-weight:800;background:var(--run);color:#fff;box-shadow:0 6px 14px rgba(232,98,44,.35);display:flex;justify-content:center;gap:10px;align-items:center}
+.go:disabled{opacity:.45;box-shadow:none}
+.go.alt{background:var(--card2);color:var(--ink);box-shadow:none}
+.done{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--ok);font-weight:750;margin-bottom:10px}
+.bar{height:12px;background:var(--card2);border-radius:99px;overflow:hidden}
+.bar div{height:100%;background:var(--run);border-radius:99px}
+.state{margin-top:10px;font-weight:700;text-align:center}
+.state.ok{color:var(--ok)} .state.bad{color:var(--bad)}
+.note{color:var(--mute);font-size:12px;text-align:center;margin-top:10px}
+details.log{margin-top:10px;font-size:12px;color:var(--mute)} details.log pre{white-space:pre-wrap}
+
+.setup{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:20px;margin-bottom:16px;border-top:4px solid var(--run)}
+.setup h2{margin:0 0 6px;font-size:19px}
+.setup p{margin:6px 0 14px;color:var(--mute);font-size:14px}
+.empty{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:30px 22px;text-align:center;color:var(--mute)}
+.empty .big{font-size:40px}
+
+/* barra inferior */
+.dock{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,var(--bg) 70%,transparent)}
+.dock .in{max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.refresh{flex:1;border:0;border-radius:16px;padding:15px;background:var(--card);color:var(--ink);font-weight:750;box-shadow:var(--shadow);display:flex;gap:10px;justify-content:center;align-items:center}
+.upd{font-size:11px;color:var(--mute);text-align:center;margin-top:6px}
+
+/* íconos de deporte con su color */
+html,body{overflow-x:hidden}
+.ent.run .eic,.tile.run .k .ico{color:var(--run)}.ent.bike .eic,.tile.bike .k .ico{color:var(--bike)}.ent.swim .eic,.tile.swim .k .ico{color:var(--swim)}.ent.walk .eic,.ent.other .eic{color:var(--walk)}
+.eic{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--card2);flex:none}
+.eic .ico{width:18px;height:18px}
+.tile .k{display:flex;align-items:center;gap:6px}.tile .k .ico{width:16px;height:16px}
+.tile .n small{display:inline-flex;align-items:center;gap:3px}
+.sp{display:inline-flex;align-items:center;gap:7px}.sp .ico{width:18px;height:18px}
+.dev .ico,.okline .ico,.warn .ico{vertical-align:-3px}
+.okline,.warn{display:flex;gap:8px;align-items:flex-start}.okline .ico,.warn .ico{flex:none;margin-top:1px}
+.badge .ico{stroke-width:1.8}
+.empty .big{color:var(--mute);display:flex;justify-content:center;margin-bottom:6px}
+.jobc .x{display:grid;place-items:center}
+.ent .em{margin-left:38px}.zbar{margin-left:38px}
+/* ---------- pulido: botones, movimiento y profundidad (sin brillos) ---------- */
+:root{--ease:cubic-bezier(.2,.8,.2,1)}
+.ico{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.go,.refresh,.back,.nb,.ent,.sp,.dev.btn,.jobc .x{transition:transform .14s var(--ease),background-color .2s,opacity .2s,box-shadow .2s}
+.go:active,.refresh:active,.back:active,.nb:active,.sp:active,.dev.btn:active{transform:scale(.97)}
+.ent:active{transform:scale(.985)}
+.go{background:linear-gradient(180deg,#ee6e38,#dc5822);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 14px rgba(0,0,0,.35);letter-spacing:.01em}
+.go.alt{background:linear-gradient(180deg,#34332e,#2a2925);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 4px 10px rgba(0,0,0,.3)}
+.go:disabled{filter:saturate(.3)}
+.refresh,.nb,.back,.ent,.dd,.tile,.dev,.chip,.sp{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 3px 8px rgba(0,0,0,.3)}
+.refresh .ico{transition:transform .3s}
+.refresh.busy .ico{animation:spin .9s linear infinite}
+.refresh.busy{color:var(--mute)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.back{display:inline-flex;align-items:center;gap:6px;padding:10px 16px 10px 10px}
+.nb{display:grid;place-items:center}
+.tile .n{display:flex;align-items:baseline;gap:6px}
+.tile .n small{font-size:12px}
+.tile .s{font-size:12px;color:var(--mute);font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-flex;align-items:center;gap:4px}
+.pill.chg{animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.6}}
+.drow.today .dd{position:relative}
+/* entradas */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes slidein{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes slideback{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.in-week .wnav,.in-week .tile,.in-week .drow,.in-week .go,.in-week .note{animation:rise .42s var(--ease) both;animation-delay:calc(var(--i,0)*40ms)}
+.in-back>*{animation:slideback .3s var(--ease) both}
+.in-detail>*{animation:slidein .32s var(--ease) both}
+.in-detail .step,.in-detail .rep,.in-detail .swimline{animation:rise .36s var(--ease) both;animation-delay:calc(80ms + var(--i,0)*28ms)}
+.jobc{animation:rise .3s var(--ease) both}
+.bar div{transition:width .6s var(--ease)}
+.bar.run div{background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.16) 0 8px,transparent 8px 16px);background-size:22.6px 22.6px;animation:stripes .8s linear infinite}
+@keyframes stripes{to{background-position:22.6px 0}}
+.okmark{width:34px;height:34px;border-radius:50%;background:var(--ok);color:#fff;display:inline-grid;place-items:center;animation:pop .45s var(--ease) both;flex:none}
+.state{display:flex;align-items:center;justify-content:center;gap:10px}
+.done .ico{color:var(--ok)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Estética Mosaico: grafito con brillo azul, mosaicos de borde fino, Big Shoulders + Atkinson ===== */
+:root{--bg:#0D0E11;--bg2:#1A1F2B;--card:#17191E;--card2:#22262D;--ink:#EDEBE5;--mute:#8E949E;--line:rgba(255,255,255,.07);
+  --accent:#2D6CDF;--shadow:none;--edge:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(255,255,255,.05)}
+html,body{background:radial-gradient(120% 55% at 0 0,var(--bg2),var(--bg) 62%) fixed;font-family:"Atk",system-ui,sans-serif}
+.tile,.dd,.ent,.card,.jobc,.setup,.empty,.refresh,.nb,.back,.sp,.dev,.chip{background:linear-gradient(180deg,#1E2127,#17191E);box-shadow:var(--edge)}
+.card,.setup,.empty{border-radius:22px}
+.tile,.ent,.dd,.jobc{border-radius:16px}
+.brand{font-family:"Big";font-weight:800;font-size:30px;letter-spacing:0}
+.wnav .lbl b{font-family:"Big";font-weight:800;font-size:22px;letter-spacing:.01em}
+.dd .dn{font-family:"Big";font-weight:800;font-size:24px}
+.tile .n{font-family:"Big";font-weight:800;font-size:22px}
+.head .title{font-family:"Big";font-weight:800;font-size:30px;line-height:1.05}
+.drow.today .dd{background:var(--accent);box-shadow:none;color:#fff}
+.go{background:var(--accent);box-shadow:none}
+.bar div{background:var(--accent)}
+.sp.sel{background:var(--accent);color:#fff}
+.setup{border-top:0;box-shadow:var(--edge),inset 0 3px 0 var(--accent)}
+.dock{background:linear-gradient(0deg,var(--bg) 70%,transparent)}
+.rep .step{border-color:var(--line)}
+.pill.todo{background:rgba(45,108,223,.18);color:#8DB2F5}
+.rep .rh{color:#8DB2F5}
+
+/* ===== formato mosaicos ===== */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mday{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:12px 4px 0;font-family:"Big";font-weight:800;font-size:19px;color:var(--mute);letter-spacing:.01em}
+.mday.today{color:var(--ink)}
+.mday.today::after{content:"Hoy";font:700 11px "Atk",sans-serif;background:var(--accent);color:#fff;padding:3px 9px;border-radius:99px}
+.past{opacity:.5}
+.ent.m{border-left:0;border-radius:20px;padding:12px 12px 11px;min-height:122px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.ent.m.w{grid-column:1/-1;min-height:100px}
+.ent.m .mtop{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.ent.m .mt{font-family:"Big";font-weight:800;font-size:21px;line-height:1.05;letter-spacing:.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ent.m .em{margin:4px 0 0;font-size:12px}
+.ent.m .zbar{margin:8px 0 0}
+.ent.m.run{background:linear-gradient(180deg,color-mix(in srgb,var(--run) 16%,#1E2127),#17191E)}
+.ent.m.bike{background:linear-gradient(180deg,color-mix(in srgb,var(--bike) 16%,#1E2127),#17191E)}
+.ent.m.swim{background:linear-gradient(180deg,color-mix(in srgb,var(--swim) 16%,#1E2127),#17191E)}
+.ent.m.walk,.ent.m.other{background:linear-gradient(180deg,color-mix(in srgb,var(--walk) 16%,#1E2127),#17191E)}
+.ent.m.hero{width:100%;min-height:176px;margin-bottom:8px;color:#fff;box-shadow:none}
+.ent.m.hero.run{background:linear-gradient(140deg,#ee6d36,#b8461a)}
+.ent.m.hero.bike{background:linear-gradient(140deg,#4692de,#2a5f9e)}
+.ent.m.hero.swim{background:linear-gradient(140deg,#27b3a7,#137468)}
+.ent.m.hero.walk,.ent.m.hero.other{background:linear-gradient(140deg,#8a6fd1,#5d47a3)}
+.ent.m.hero .lead{font-family:"Big";font-weight:800;font-size:18px;opacity:.9}
+.ent.m.hero .mt{font-size:36px;-webkit-line-clamp:2}
+.ent.m.hero .em{color:rgba(255,255,255,.85);font-size:14px;display:flex;align-items:center;gap:6px}
+.ent.m.hero .em .ico{width:16px;height:16px}
+.ent.m.hero .zbar i{background:rgba(255,255,255,.25)}
+.mrest{grid-column:1/-1;border-radius:16px;border:1px dashed var(--line);color:var(--mute);font-size:13px;padding:12px 14px}
+.sum .tile{border-top:0;border-radius:18px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
+
+/* ===== botones estilo Mosaico ===== */
+button{transition:transform .12s ease,filter .12s ease}
+button:active{transform:scale(.97)}
+.nb{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:0}
+.nb .ico,.nb svg{width:22px;height:22px}
+.wnav{margin:6px 0 14px}
+.go{border-radius:28px;padding:16px 20px;font-size:17px;font-weight:700;letter-spacing:.01em;background:var(--accent);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.go .ico,.go svg{width:22px;height:22px}
+.go:disabled{background:#22262D;color:var(--mute);opacity:1}
+.go.alt{background:transparent;color:var(--ink);box-shadow:var(--edge)}
+.back{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:10px 16px 10px 12px;font-weight:700;font-size:14px}
+.back .ico,.back svg{width:18px;height:18px}
+.sp{border-radius:99px;padding:9px 16px;font-weight:700;font-size:14px}
+.dock{padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
+.refresh{flex:none;margin:0 auto;border-radius:99px;padding:12px 20px 12px 14px;font-size:14px;font-weight:700;gap:10px;
+  background:rgba(30,33,39,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.refresh .ico,.refresh svg{width:18px;height:18px;padding:6px;border-radius:50%;background:var(--accent);color:#fff;box-sizing:content-box}
+.dock .in{justify-content:center}
+.upd{margin-top:8px}
+.jobc .x{width:36px;height:36px;border-radius:50%;background:#22262D;display:grid;place-items:center;padding:0;margin:-4px -4px 0 10px}
+.head.walk,.head.other{background:linear-gradient(135deg,#8a6fd1,#5d47a3)}
+
+/* ===== Strider: durazno y coral, Plus Jakarta Sans, sin íconos ===== */
+@font-face{font-family:"Jak";src:url(fonts/PlusJakartaSans.ttf);font-weight:200 800}
+:root{--bg:#FFF4EC;--bg2:#FFE6DB;--card:#FFFFFF;--card2:#FFF1EA;--ink:#3B2422;--mute:#9A7670;--line:rgba(59,36,34,.09);
+  --accent:#F0705A;--deep:#D9533F;--run:#F0705A;--bike:#3B2422;--swim:#2A9D8F;--walk:#8A6FD1;--ok:#2C8A55;--bad:#D9533F;
+  --shadow:0 8px 22px rgba(200,90,60,.12);--edge:0 6px 18px rgba(200,90,60,.10)}
+html,body{background:linear-gradient(170deg,#FFF4EC 0%,#FFE6DB 60%,#FFD9CC 100%) fixed;color:var(--ink);font-family:"Jak",system-ui,sans-serif}
+body *{font-family:inherit}
+.ico{display:none!important}
+.okmark .ico,.done .ico{display:inline-block!important}
+.okmark .ico{color:#fff;width:26px;height:26px}
+.sym{flex:none;display:inline-block;vertical-align:middle}
+.stag{display:inline-flex;align-items:center;gap:6px}
+.head .badge{display:grid;place-items:center;color:#fff}
+.tile .k .sym{color:var(--deep)}.tile.bike .k .sym{color:var(--bike)}.tile.swim .k .sym{color:var(--swim)}
+.sp .sym{margin-right:4px}
+
+.tile,.dd,.ent,.card,.jobc,.setup,.empty,.nb,.back,.sp,.dev,.chip{background:#fff;box-shadow:var(--edge);color:var(--ink)}
+.brand,.wnav .lbl b,.dd .dn,.tile .n,.head .title,.mday,.ent.m .mt,.ent.m.hero .lead,.zhead h2{font-family:"Jak";letter-spacing:-.02em}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:28px}
+.brand .logo{width:36px;height:36px;flex:none}.brand i{font-style:normal;color:var(--accent)}
+.hello{color:var(--mute);font-weight:600}
+.chip{font-weight:700}
+.wnav .lbl b{font-weight:800;font-size:22px}.wnav .lbl small{color:var(--mute)}
+.nb{font-size:22px!important;font-weight:800;color:var(--ink)}
+.nb[data-w="-1"]::after{content:"‹"}.nb[data-w="1"]::after{content:"›"}
+.mday{font-weight:800;font-size:17px;color:var(--mute)}
+.mday.today{color:var(--ink)}
+.mday.today::after{font:800 11px "Jak";background:var(--accent);color:#fff}
+.ent.m{border-radius:24px}
+.ent.m.run,.ent.m.bike,.ent.m.swim,.ent.m.walk,.ent.m.other{background:#fff}
+.ent.m .mt{font-weight:800;font-size:18px;line-height:1.15}
+.ent.m .em{color:var(--mute)}
+.stag{font:800 10px "Jak";letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:99px;background:var(--run);color:#fff}
+.stag.bike{background:var(--bike)}.stag.swim{background:var(--swim)}.stag.walk,.stag.other{background:var(--walk)}
+.ent.m.hero,.ent.m.hero.run,.ent.m.hero.bike,.ent.m.hero.swim,.ent.m.hero.walk,.ent.m.hero.other{background:#fff;color:var(--ink);box-shadow:0 12px 26px rgba(200,90,60,.14);position:relative;overflow:hidden}
+.ent.m.hero::after{content:"";position:absolute;right:-46px;top:-46px;width:160px;height:160px;border-radius:50%;border:16px solid #FFE3D6;z-index:0}
+.ent.m.hero>*{position:relative;z-index:1}
+.ent.m.hero .lead{font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--deep);opacity:1}
+.ent.m.hero .mt{font-weight:800;font-size:30px;line-height:1.08}
+.ent.m.hero .em{color:var(--mute);font-weight:600}
+.ent.m.hero .zbar i{background:#EAD9D1}
+.tile .k{color:var(--mute);font-weight:700}.tile .n{font-weight:800;color:var(--deep)}.tile .s{color:var(--mute)}
+.past{opacity:.45}
+.mrest{border-color:rgba(59,36,34,.15);color:var(--mute);background:rgba(255,255,255,.4)}
+.go{background:var(--ink);color:#fff;border-radius:99px;font-weight:800;box-shadow:0 10px 22px rgba(59,36,34,.18)}
+.go:disabled{background:#EAD9D1;color:var(--mute)}
+.go.alt{background:rgba(255,255,255,.7);color:var(--ink);box-shadow:none;border:1.5px solid rgba(59,36,34,.12)}
+.back{font-weight:800}.back::before{content:"←";margin-right:2px}
+.sp.sel{background:var(--ink);color:#fff}
+.dock{z-index:50;background:linear-gradient(0deg,#FFD9CC 65%,rgba(255,217,204,0))}
+.refresh{background:#fff;color:var(--ink);box-shadow:var(--edge);font-weight:800}
+.upd{color:var(--mute)}
+.jobc .x{background:var(--card2);color:var(--ink)}.jobc .x::after{content:"×";font-size:22px;font-weight:700}
+.setup{box-shadow:var(--edge),inset 0 4px 0 var(--accent)}
+.pill{font-weight:800}
+.pill.ok{background:#DFF3E8;color:#2C8A55}.pill.todo{background:#FFE3D6;color:var(--deep)}.pill.chg{background:#FFF0C9;color:#9A6B00}
+.rep .rh{color:var(--deep)}
+.zhead small,.note{color:var(--mute)}
+.zref span{background:#fff;box-shadow:var(--edge);color:var(--mute)}.zref b{color:var(--ink)}
+.zspec{background:#fff;box-shadow:var(--edge)}
+.zgrid i{border-left-color:rgba(59,36,34,.1)}
+.zrow{color:var(--ink)}
+.zrow.open,.zedit{background:color-mix(in srgb,var(--zc) 18%,#fff)}
+.zstep{background:#fff;box-shadow:0 2px 6px rgba(59,36,34,.08)}
+.zstep button{background:var(--card2);color:var(--ink)}
+.zlink{color:var(--mute)}
+/* ===== v2: ajustes, editor de zonas, tutorial ===== */
+.tright{display:flex;align-items:center;gap:8px}
+.gear{width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:var(--ink);box-shadow:var(--edge);display:grid;place-items:center;padding:0}
+.zsub{margin:14px 2px 6px;font-size:12px;font-weight:800;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+.zsub small{text-transform:none;letter-spacing:0;font-weight:600}
+.fld{display:block;margin:10px 0 0}
+.fld small{display:block;color:var(--mute);font-size:12px;font-weight:700;margin:0 0 5px 4px}
+.fld input,.fld select{width:100%;border:1.5px solid rgba(59,36,34,.14);border-radius:14px;padding:12px 14px;font:700 16px "Jak",system-ui,sans-serif;color:var(--ink);background:#fff;outline:none}
+.fld input:focus,.fld select:focus{border-color:var(--accent)}
+.zpair.one{grid-template-columns:1fr}
+.tog{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:12px 14px;border-radius:16px;background:var(--card2);cursor:pointer}
+.tog input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--deep);flex:none}
+.tog b{display:block;font-size:15px}
+.tog small{display:block;color:var(--mute);font-size:13px;font-weight:600;margin-top:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 .go{padding:13px 10px;font-size:15px}
+.go.sm{padding:11px 16px;font-size:14px;width:auto}
+.zcolors{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 0}
+.zcol{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(59,36,34,.15);padding:0}
+.zcol.sel{box-shadow:0 0 0 3px var(--ink)}
+.zdel{display:block;margin:16px auto 2px;border:0;background:none;color:var(--bad);font-weight:800;font-size:14px}
+.zl{width:112px}
+.zk{max-width:108px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zgrid{left:142px;right:62px}
+.zrow{border:1.5px solid rgba(59,36,34,.08);background:#FFFAF7;margin:0 0 8px}
+.zrow:last-child{margin-bottom:0}
+.zrow.open{border-color:transparent;margin-bottom:0}
+.zchev{flex:none;width:24px;text-align:center;font-size:28px;font-weight:700;line-height:1;color:var(--deep);transition:transform .2s}
+.zrow.open .zchev{transform:rotate(90deg)}
+.zhint{margin:0 4px 10px;font-size:14px;font-weight:700;color:var(--deep)}
+.zedit{margin-bottom:8px}
+.zstep b{white-space:nowrap;font-size:19px}
+main{padding-bottom:190px}
+.zedit .zend small{margin-left:4px}
+.setup .zlink{margin-top:12px}
+.upd-card{box-shadow:var(--edge),inset 0 4px 0 #2C8A55}
+.ustat{font-weight:700;color:var(--ink)!important}
+select{appearance:auto}
+#tour{position:fixed;inset:0;z-index:100}
+#tour.dim{background:rgba(43,24,22,.62)}
+.thole{position:fixed;border-radius:22px;box-shadow:0 0 0 9999px rgba(43,24,22,.62);pointer-events:none;transition:all .3s var(--ease)}
+.tcard{position:fixed;left:16px;right:16px;max-width:520px;margin:0 auto;background:#fff;border-radius:24px;padding:18px 18px 14px;box-shadow:0 18px 40px rgba(43,24,22,.35);animation:rise .3s var(--ease) both}
+.tcard h3{margin:6px 0 6px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.tcard p{margin:0;color:var(--ink);opacity:.82;font-size:15px;line-height:1.5}
+.tdots{display:flex;gap:5px}.tdots i{width:7px;height:7px;border-radius:99px;background:#EAD9D1}.tdots i.on{width:20px;background:var(--accent)}
+.tbtns{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.tskip{border:0;background:none;color:var(--mute);font-weight:700;font-size:14px;padding:10px 4px}
+.touring main{padding-bottom:75vh}
+.pchoice{display:block;width:100%;text-align:left;border:1.5px solid rgba(59,36,34,.12);background:var(--card2);border-radius:18px;padding:14px 16px;margin-top:12px;color:var(--ink)}
+.pchoice b{display:block;font-size:17px;font-weight:800}.pchoice small{display:block;color:var(--mute);font-size:13px;font-weight:600;margin-top:3px;line-height:1.4}
+.tnext{border:0;border-radius:99px;background:var(--ink);color:#fff;font-weight:800;font-size:15px;padding:12px 22px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><div class="hello" id="hello"></div><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08a"/><stop offset=".55" stop-color="#f0705a"/><stop offset="1" stop-color="#d9533f"/></linearGradient></defs><rect width="64" height="64" rx="19" fill="url(#lg)"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round"/><path d="M44.5 18C40.5 12.5 23 12.5 20.5 21.5C18 31 45 29 44 41.5C43 53 24 53.5 18.5 45.5" fill="none" stroke="#f0705a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3.2 3.4"/></svg><span>Str<i>i</i>der</span></div></div>
+    <div class="tright"><div class="chip"><span class="dot" id="dot"></span><span id="st">…</span></div><button class="gear" id="setBtn" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  </div>
+  <div class="devs" id="devs"></div>
+  <div id="setup"></div>
+  <div id="job"></div>
+  <div id="main"></div>
+</main>
+<div class="dock"><div class="in"><button class="refresh" id="refresh"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span id="refl">Actualizar desde TrainingPeaks</span></button></div><div class="upd" id="upd"></div></div>
+<script src="plan.js"></script>
+<script>
+// ---------------------------------------------------------------- tus zonas de ritmo (la conversión vive en plan.js)
+const SP=window.StriderPlan,{mmss,fmt}=SP;
+const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// Las zonas se guardan en el teléfono (Android.zones). Las de versiones viejas se convierten; alguien nuevo elige las suyas.
+function loadCfg(){
+  let raw=null;try{raw=JSON.parse(Android.zones()||'null')}catch(e){}
+  if(raw&&raw.zones)return SP.normalizeCfg(raw);
+  let hist=false;try{hist=Object.keys(JSON.parse(Android.data()).sent||{}).length>0}catch(e){}
+  const cfg=SP.migrate(raw,hist);
+  if(cfg)try{Android.setZones(JSON.stringify(cfg))}catch(e){}
+  return cfg;
+}
+let CFG=loadCfg(),PL=SP.Planner(CFG);
+// PS: huella de los ritmos con que quedó cada día en el reloj. PSP: los que se están pasando; se confirman solo si el día
+// aparece como pasado de nuevo (D.sent cambia), así un intento fallido no lo marca como al día.
+const PS=ls('paceSent3','{}'),PSP=ls('paceSending3','{}');
+const saveLs=()=>{lsSet('paceSent3',PS);lsSet('paceSending3',PSP)};
+function rememberPaces(list){list.forEach(w=>{PSP[w.day]={sig:PL.paceSig(w.blocks),prev:D.sent[w.day]||null}});saveLs()}
+function confirmPaces(){let ch=false;for(const d in PSP)if(D.sent[d]&&D.sent[d]!==PSP[d].prev){PS[d]=PSP[d].sig;delete PSP[d];ch=true}if(ch)saveLs()}
+const zc=k=>PL.color(k);
+// letra oscura o blanca según qué tan claro sea el color de la zona
+const zink=c=>{const n=parseInt(String(c).slice(1),16);return (.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))>150?'#2a1a18':'#fff'};
+const zstyle=k=>k?`background:${zc(k)};color:${zink(zc(k))}`:'';
+
+// ---------------------------------------------------------------- estado
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const WD=['dom','lun','mar','mié','jue','vie','sáb'], WDL=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'], DAYS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const ORDER=['run','bike','swim','walk','other'];
+const SPORT={run:'Correr',bike:'Bici',swim:'Natación',walk:'Caminata',other:'Otro'};
+// Íconos de línea gratuitos: Tabler Icons (MIT) y Lucide (ISC)
+const PATHS={
+  run:'<circle cx="13" cy="4" r="1"/><path d="M4 17l5 1l.75 -1.5M15 21v-4l-4 -3l1 -6M7 12V9l5 -1l3 3l3 1"/>',
+  bike:'<circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M12 19v-4l-3 -3l5 -4l2 3h3"/><circle cx="17" cy="5" r="1"/>',
+  swim:'<circle cx="16" cy="9" r="1"/><path d="M6 11l4 -2l3.5 3l-1.5 2"/><path d="M3 16.75a2.4 2.4 0 0 0 1 .25a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 1 -.25"/>',
+  walk:'<circle cx="13" cy="4" r="1"/><path d="M7 21l3 -4"/><path d="M16 21l-2 -4l-3 -3l1 -6"/><path d="M6 12l2 -3l4 -1l3 3l3 1"/>',
+  watch:'<circle cx="12" cy="12" r="6"/><path d="M12 10v2l1 1"/><path d="M16.13 7.66l-.81 -4.05a2 2 0 0 0 -2 -1.61h-2.68a2 2 0 0 0 -1.98 1.61l-.78 4.05M7.88 16.36l.8 4a2 2 0 0 0 1.98 1.61h2.72a2 2 0 0 0 1.98 -1.61l.81 -4.05"/>',
+  band:'<rect x="8" y="2" width="8" height="20" rx="4"/><rect x="9.5" y="8" width="5" height="8" rx="1.2"/>',
+  bt:'<path d="M7 7l10 10l-5 5V2l5 5L7 17"/>',
+  inbox:'<path d="M22 12h-6l-2 3h-4l-2 -3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2 -2v-6l-3.45 -6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0 -1.79 1.11z"/>',
+  moon:'<path d="M12 3a6 6 0 0 0 9 9a9 9 0 1 1 -9 -9z"/>',
+  alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71 -3L13.71 3.86a2 2 0 0 0 -3.42 0z"/>',
+  x:'<path d="M18 6L6 18M6 6l12 12"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  sync:'<path d="M3 12a9 9 0 1 0 3 -6.7L3 8"/><path d="M3 3v5h5"/>',
+};
+const ic=(n,w,cls='')=>`<svg class="ico ${cls}" viewBox="0 0 24 24"${w?` style="width:${w}px;height:${w}px"`:''}>${PATHS[n]}</svg>`;
+// Strider: símbolos de cada deporte, sin figuritas. Pista (correr), rueda (bici), olas (nadar), huellas (caminar).
+const SYM={
+ run:'<path d="M3 17.5C3 12 7 8 12 8s9 4 9 9.5" stroke-width="2.4"/><path d="M6.5 17.5c0-3.5 2.4-6 5.5-6s5.5 2.5 5.5 6" stroke-width="2.4"/><path d="M4.8 13.6l2 .9M9 9.7l.8 2M15 9.7l-.8 2M19.2 13.6l-2 .9" stroke-width="1.6"/>',
+ bike:'<circle cx="12" cy="12" r="8.5" stroke-width="2.4"/><circle cx="12" cy="12" r="1.8" stroke-width="2"/><path d="M12 3.5v6.7M12 13.8v6.7M3.5 12h6.7M13.8 12h6.7M6 6l4.7 4.7M13.3 13.3L18 18M18 6l-4.7 4.7M10.7 13.3L6 18" stroke-width="1.4"/>',
+ swim:'<path d="M2.5 8.5c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.2 1.4 4.6 0" stroke-width="2.4"/><path d="M2.5 13.5c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.2 1.4 4.6 0" stroke-width="2.4"/><path d="M2.5 18.5c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.2 1.4 4.6 0" stroke-width="2.4" opacity=".5"/>',
+ walk:'<ellipse cx="8.5" cy="15" rx="3" ry="4.6" transform="rotate(-12 8.5 15)" fill="currentColor" stroke="none"/><ellipse cx="15.5" cy="8.5" rx="2.7" ry="4.2" transform="rotate(-12 15.5 8.5)" fill="currentColor" stroke="none" opacity=".75"/>'};
+SYM.other=SYM.walk;
+const sym=(n,w=18)=>`<svg class="sym" viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${SYM[n]||SYM.walk}</svg>`;
+const ICON={run:sym('run'),bike:sym('bike'),swim:sym('swim'),walk:sym('walk'),other:sym('walk')};
+let dv={}, st={}, D={workouts:[],sent:{},changed:[],removed:[]}, job={}, items=[];
+let view='week', weekStart=null, selDay=null, selIdx=0, jobHidden=false, lastAction=null, nextAnim='week', jobMode='';
+const svg=(d,w)=>`<svg class="ico" viewBox="0 0 24 24"${w?` style="width:${w}px;height:${w}px"`:''}>${d}</svg>`;
+const I={
+  watch:svg('<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V2.5h6V6M9 18v3.5h6V18M12 9.5V12l1.8 1.2"/>'),
+  left:svg('<path d="M15 5l-7 7 7 7"/>',22), right:svg('<path d="M9 5l7 7-7 7"/>',22),
+  back:svg('<path d="M15 5l-7 7 7 7"/>',18), check:svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',18),
+  clean:svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'), retry:svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
+};
+// solo reemplaza el HTML si cambió (para que las animaciones no se repitan cada segundo)
+function setH(el,html){if(el._h===html)return false;el._h=html;el.innerHTML=html;return true}
+
+const addDays=(d,n)=>{const t=new Date(d+'T12:00');t.setDate(t.getDate()+n);return t.toISOString().slice(0,10)};
+const mondayOf=d=>addDays(d,-((new Date(d+'T12:00').getDay()+6)%7));
+const dm=d=>+d.slice(8,10)+' '+MES[+d.slice(5,7)-1];
+function when(d){
+  const diff=Math.round((new Date(d+'T12:00')-new Date(D.today+'T12:00'))/864e5);
+  const t=new Date(d+'T12:00'),name=DAYS[t.getDay()]+' '+d.slice(8,10)+'/'+d.slice(5,7);
+  return diff===0?'Hoy · '+name:diff===1?'Mañana · '+name:diff===-1?'Ayer · '+name:name;
+}
+const hm=m=>m==null?'':(m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):m+' min');
+
+function build(){
+  confirmPaces();
+  let psNew=false;
+  const demo=TOUR.demo||D.demo;
+  const src=demo?demoWorkouts():(D.workouts||[]);
+  items=src.map(w=>{
+    const it={...w,sport:w.sport||'run'};
+    if(w.structure){it.blocks=PL.convert(w,it.sport==='run');it.minutes=PL.minutes(it.blocks)}
+    if(!it.minutes&&w.hours)it.minutes=Math.round(w.hours*60);
+    // Hike / caminata: Huawei solo tiene rutinas de correr, así que va como rutina de correr con pasos de Caminata sin ritmo.
+    const outdoor=(it.sport==='walk'||it.sport==='other')&&w.structure;
+    if((it.sport==='run'&&w.structure)||outdoor){it.plan=outdoor?PL.planWalk(w):PL.plan(w);if(outdoor)it.blocks=it.plan.blocks;it.sendable=true;it.sent=demo?w._sent:D.sent[w.day];it.changed=demo?!!w._changed:(D.changed||[]).includes(w.day);
+      if(it.sent&&!it.changed&&it.sport==='run'&&!demo){
+        const now=PL.paceSig(it.blocks);
+        if(PS[w.day]===undefined){PS[w.day]=now;psNew=true}   // pasada con una versión anterior: se toma como al día
+        else if(PS[w.day]!==now)it.changed=it.paceChanged=true}}
+    return it;
+  }).filter(it=>!onlyRun()||(it.sport!=='swim'&&it.sport!=='bike'))   // corredores: sin natación ni bici
+    .sort((a,b)=>a.day.localeCompare(b.day)||ORDER.indexOf(a.sport)-ORDER.indexOf(b.sport));
+  if(psNew)saveLs();
+  if(!weekStart)weekStart=mondayOf(D.today);
+}
+// en el reloj / cambió en TrainingPeaks / por pasar
+const status=it=>!it.sendable?null:it.changed?'chg':it.sent?'ok':it.day>=D.today?'todo':null;
+const PILL={ok:ic('check',13)+'En el reloj',chg:ic('sync',13)+'Cambió',todo:'Por pasar'};
+let stepN=0;
+
+// ---------------------------------------------------------------- dispositivos
+const watch=()=>(dv.list||[]).find(x=>x.kind==='watch');
+const band=()=>(dv.list||[]).find(x=>x.kind==='band');
+function devsHtml(){
+  if(dv.perm===false)return `<button class="dev btn" onclick="Android.askBt()">${ic('bt',16)} Permitir ver mis dispositivos</button>`;
+  if(dv.bt===false)return `<span class="dev"><span class="dot"></span>${ic('bt',16)} Bluetooth apagado</span>`;
+  const l=dv.list||[];
+  if(!l.length)return `<span class="dev"><span class="dot"></span>${ic('watch',16)} Sin reloj vinculado</span>`;
+  return l.map(x=>`<span class="dev"><span class="dot ${x.on?'on':''}"></span>${ic(x.kind==='watch'?'watch':'band',17)} ${esc(x.name)} <small>${x.on?'conectado':'desconectado'}</small></span>`).join('');
+}
+function loadDevices(){try{const d=JSON.parse(Android.devices());if(JSON.stringify(d)!==JSON.stringify(dv)){dv=d;render()}}catch(e){}}
+
+// ---------------------------------------------------------------- vista
+function render(){
+  if(!D.today)return;
+  const t=new Date(D.today+'T12:00');
+  $('hello').textContent=DAYS[t.getDay()][0].toUpperCase()+DAYS[t.getDay()].slice(1)+' '+D.today.slice(8,10)+'/'+D.today.slice(5,7);
+  const ready=st.a11y&&st.health;
+  $('dot').className='dot'+(ready?' on':'');
+  $('st').textContent=!st.health?'Falta Huawei Health':st.a11y?'Listo':'Falta permiso';
+  setH($('devs'),devsHtml());
+  setH($('setup'),view==='week'?setupHtml():'');
+  renderJob();
+  const m=$('main');
+  const empty=!items.length&&view!=='zones'&&view!=='settings';
+  const html=empty?`<div class="empty"><div class="big">${ic('inbox',40)}</div><p>Toca <b>Actualizar desde TrainingPeaks</b> para traer tu semana. La primera vez te pide iniciar sesión; después se revisa solo cada día.</p></div>
+      <button class="go alt" style="margin-top:14px" id="zonesBtn">Mis zonas de ritmo</button>`
+    :view==='detail'?detailHtml(ready):view==='zones'?zonesHtml():view==='settings'?settingsHtml():weekHtml(ready);
+  if(setH(m,html)){m.className=nextAnim?'in-'+nextAnim:'';nextAnim=null;bind()}
+  let nc='';try{nc=Android.nextCheck()}catch(e){}
+  $('upd').textContent=(D.updated?'Actualizado '+D.updated:'')+(nc?' · próxima revisión '+nc:'');
+}
+
+// Tarjetas de arriba: actualización de la app, permiso de accesibilidad, zonas sin configurar, Huawei Health.
+function setupHtml(){
+  let h='';
+  const u=UPD;
+  if(u&&u.newer)h+=`<div class="setup upd-card"><h2>Nueva versión ${esc(u.latest)}</h2>
+    ${u.notes?`<p>${esc(u.notes).replace(/\n/g,'<br>')}</p>`:''}
+    ${u.status?`<p class="ustat">${esc(u.status)}</p>`:''}
+    <button class="go" id="updGo" ${u.busy?'disabled':''}>${u.busy?'Descargando…':'Actualizar Strider'}</button></div>`;
+  if(!st.health)h+=`<div class="setup"><h2>Falta Huawei Health</h2><p>Strider arma las rutinas dentro de la app Huawei Health. Instálala y vincula tu reloj o banda Huawei.</p></div>`;
+  if(!st.a11y&&st.a11yOn)h+=`<div class="setup"><h2>Vuelve a prender el permiso</h2>
+    <p>Android dejó dormido el permiso de accesibilidad de Strider (pasa a veces al actualizar). Abre accesibilidad, toca <b>Strider</b>, apágalo y préndelo otra vez.</p>
+    <button class="go" onclick="Android.openA11y()">Abrir accesibilidad</button></div>`;
+  else if(!st.a11y)h+=`<div class="setup"><h2>Activa el permiso de Strider</h2>
+    <p>Es el permiso de <b>accesibilidad</b>. Con él Strider toca Huawei Health por ti, solo cuando le das “Pasar al reloj”. En la lista toca <b>Strider</b> y actívalo.</p>
+    <button class="go" onclick="Android.openA11y()">Abrir accesibilidad</button>
+    <p style="margin:12px 0 0">¿Sale “Configuración restringida”? <a href="#" onclick="Android.openAppInfo();return false" style="color:var(--deep)">Info de la app</a> → ⋮ (arriba a la derecha) → <b>Permitir configuración restringida</b> y vuelve a intentar.<br>¿Ya estaba activado y sigue diciendo “Falta permiso”? Apágalo y préndelo otra vez.</p></div>`;
+  if(!(CFG&&CFG.zones&&CFG.zones.length))h+=`<div class="setup"><h2>Configura tus zonas de ritmo</h2>
+    <p>Así cada paso llega al reloj con el ritmo correcto. Toma un minuto.</p><button class="go" id="zonesSetup">Configurar mis zonas</button></div>`;
+  if(st.lang&&!/^es/i.test(st.lang))h+=`<div class="setup"><h2>Pon el teléfono en español</h2><p>Strider lee los botones de Huawei Health en español. Con el teléfono en otro idioma (${esc(st.lang)}) no los encuentra.</p></div>`;
+  return h;
+}
+
+// ---------------------------------------------------------------- qué entrenas (solo correr / triatlón)
+// Corredores no ven natación ni bici. Triatletas sí, como guía: Huawei no deja cargarlas al reloj.
+const onlyRun=()=>SET.profile==='run';
+function askProfile(then){
+  let ov=$('tour');if(!ov){ov=document.createElement('div');ov.id='tour';document.body.appendChild(ov)}
+  ov.className='dim';
+  ov.innerHTML=`<div class="tcard" style="bottom:16px;max-height:calc(100vh - 32px);overflow:auto"><h3>¿Qué entrenas?</h3>
+    <p>Así te muestro solo lo que te sirve. Lo puedes cambiar en Ajustes.</p>
+    <button class="pchoice" data-p="run"><b>Solo correr</b><small>Carreras y caminatas. Todo se pasa al reloj.</small></button>
+    <button class="pchoice" data-p="tri"><b>Triatlón</b><small>Nado, bici y carrera. Natación y bici se ven en Strider como guía, pero Huawei no deja pasarlas al reloj; solo carreras y caminatas.</small></button></div>`;
+  ov.querySelectorAll('.pchoice').forEach(b=>b.onclick=()=>{Android.setSetting('profile',b.dataset.p);loadSettings();ov.remove();build();$('main')._h=null;render();if(then)then()});
+}
+
+// ---------------------------------------------------------------- ajustes
+let SET={};
+function loadSettings(){try{SET=JSON.parse(Android.settings())}catch(e){SET={}}}
+function settingsHtml(){
+  loadSettings();
+  const hours=[];for(let x=5;x<=23;x++)for(const mm of ['00','30'])hours.push(String(x).padStart(2,'0')+':'+mm);
+  const at=SET.checkAt||'21:00';
+  let nc='';try{nc=Android.nextCheck()}catch(e){}
+  const u=UPD||{};
+  return `<button class="back" id="back">${I.back} Semana</button>
+  <div class="zhead"><small>Strider ${esc(SET.version||'')}</small><h2>Ajustes</h2></div>
+  <div class="setup"><h2>Revisión automática</h2>
+    <p>Cada día Strider entra a TrainingPeaks con tu sesión guardada (sin abrir la app) y ve si el coach agregó o cambió algo.</p>
+    <label class="fld"><small>Revisar cada día a las</small><select id="checkAt">${hours.map(h=>`<option ${h===at?'selected':''}>${h}</option>`).join('')}</select></label>
+    <div class="zsub">Cuando haya entrenos nuevos o cambios</div>
+    <label class="tog"><input type="radio" name="auto" value="notify" ${SET.auto!=='auto'?'checked':''}><span><b>Avisarme</b><small>Te llega una notificación con el botón “Pasar al reloj”.</small></span></label>
+    <label class="tog"><input type="radio" name="auto" value="auto" ${SET.auto==='auto'?'checked':''}><span><b>Pasarlos solo</b><small>La próxima vez que desbloquees el teléfono, Strider avisa, espera 10 segundos (puedes cancelar) y los pasa al reloj.</small></span></label>
+    ${nc?`<p class="note" style="text-align:left">Próxima revisión: ${esc(nc)}</p>`:''}</div>
+  <div class="setup"><h2>Qué entrenas</h2>
+    <label class="tog"><input type="radio" name="profile" value="run" ${SET.profile==='run'?'checked':''}><span><b>Solo correr</b><small>No se muestran natación ni bici.</small></span></label>
+    <label class="tog"><input type="radio" name="profile" value="tri" ${SET.profile!=='run'?'checked':''}><span><b>Triatlón</b><small>Natación y bici se ven como guía; al reloj solo pasan carreras y caminatas (Huawei no acepta rutinas de nado ni bici).</small></span></label></div>
+  <div class="setup"><h2>TrainingPeaks</h2>
+    <p>${SET.tp?'Tu sesión está guardada en el teléfono. Strider no guarda tu contraseña.':'Aún no has iniciado sesión. Toca el botón y entra con tu cuenta (solo la primera vez).'}</p>
+    <button class="go alt" id="tpNow">${SET.tp?'Revisar ahora':'Iniciar sesión'}</button>
+    ${SET.tp?`<button class="zlink" id="tpOut">Cerrar sesión de TrainingPeaks</button>`:''}</div>
+  <div class="setup"><h2>Ritmos</h2><p>${CFG&&CFG.zones.length?CFG.zones.length+' zonas: '+CFG.zones.map(z=>esc(z.k)).join(', '):'Sin zonas todavía.'}</p>
+    <button class="go alt" id="zonesBtn2">Mis zonas</button></div>
+  <div class="setup"><h2>App</h2>
+    <p>Versión ${esc(SET.version||'?')}. ${u.newer?'Hay una nueva: '+esc(u.latest)+'.':u.checked?'Es la más reciente.':''}${u.status?'<br>'+esc(u.status):''}</p>
+    <button class="go alt" id="updCheck">Buscar actualización</button>
+    <button class="go alt" id="tourBtn" style="margin-top:10px">Ver el tutorial</button>
+    <button class="zlink" id="repoBtn">Código e instrucciones en GitHub</button></div>
+  <div class="setup"><h2>Requisitos</h2>
+    <p>• Huawei Health con tu reloj o banda Huawei vinculado (Watch Fit, Watch GT, Watch 4/5, Watch D, Band… cualquiera que acepte rutinas de carrera personalizadas).<br>
+    • Teléfono en español.<br>• Permiso de accesibilidad de Strider.<br>• Para nadar y bici Huawei no acepta rutinas: Strider te las muestra como guía.</p></div>
+  <div style="height:130px"></div>`;
+}
+function bindSettings(){
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  const at=$('checkAt');if(at)at.onchange=()=>{Android.setSetting('checkAt',at.value);$('main')._h=null;render()};
+  document.querySelectorAll('input[name=auto]').forEach(r=>r.onchange=()=>Android.setSetting('auto',r.value));
+  document.querySelectorAll('input[name=profile]').forEach(r=>r.onchange=()=>{Android.setSetting('profile',r.value);loadSettings();build()});
+  on('tpNow',()=>{view='week';$('main')._h=null;render();scrollTo(0,0);tpStatus('Conectando con TrainingPeaks…');Android.refresh()});
+  on('tpOut',()=>{if(confirm('¿Cerrar la sesión de TrainingPeaks en este teléfono?')){Android.tpLogout();setTimeout(()=>{$('main')._h=null;render()},700)}});
+  on('updCheck',()=>{UPD={...(UPD||{}),status:'Buscando…'};$('main')._h=null;render();Android.updateCheck(true);setTimeout(pollUpdate,800)});
+  on('tourBtn',startTour);
+  on('repoBtn',()=>Android.openUrl('https://github.com/cxrlind7/strider'));
+  on('setBtn',openSettings);
+  on('updGo',()=>{Android.updateInstall();UPD={...UPD,busy:true,status:'Descargando…'};render();setTimeout(pollUpdate,800)});
+}
+function openSettings(){view='settings';nextAnim='detail';$('main')._h=null;render();scrollTo(0,0)}
+
+// ---------------------------------------------------------------- actualizaciones (GitHub Releases)
+let UPD=null;
+function pollUpdate(){
+  try{UPD=JSON.parse(Android.updateInfo())}catch(e){return}
+  if(view==='settings')$('main')._h=null;
+  render();
+  if(UPD.busy||UPD.checking)setTimeout(pollUpdate,800);
+}
+
+function weekHtml(ready){
+  const ws=weekStart,we=addDays(ws,6),cur=mondayOf(D.today);
+  const off=Math.round((new Date(ws+'T12:00')-new Date(cur+'T12:00'))/(7*864e5));
+  const lbl=off===0?'Esta semana':off===1?'Próxima semana':off===-1?'Semana pasada':'Semana';
+  let h=`<div class="wnav"><button class="nb" data-w="-1" ${off<=-1?'disabled':''} aria-label="Semana anterior">${I.left}</button>
+    <div class="lbl"><b>${lbl}</b><small>${dm(ws)} – ${dm(we)}</small></div>
+    <button class="nb" data-w="1" ${off>=2?'disabled':''} aria-label="Semana siguiente">${I.right}</button></div>`;
+  const wk=items.filter(x=>x.day>=ws&&x.day<=we);
+  // Corredores: carreras, tiempo y cuántas ya están en el reloj. Triatletas: un mosaico por deporte.
+  const runs=wk.filter(x=>x.sport==='run'),rs=runs.filter(x=>x.sendable),rok=rs.filter(x=>status(x)==='ok').length;
+  if(onlyRun())h+=`<div class="sum">
+    <div class="tile run" style="--i:1"><div class="k">${ICON.run} Carreras</div><div class="n">${runs.length}</div><div class="s">esta semana</div></div>
+    <div class="tile run" style="--i:2"><div class="k">Tiempo</div><div class="n">${(m=>m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+'<small>h</small>':m?m+'<small>min</small>':'—')(runs.reduce((a,x)=>a+(x.minutes||0),0))}</div><div class="s">planeado</div></div>
+    <div class="tile run" style="--i:3"><div class="k">En el reloj</div><div class="n">${rok}<small>/${rs.length}</small></div><div class="s">${rs.length&&rok===rs.length?'al día':'por pasar '+(rs.length-rok)}</div></div></div>`;
+  else h+=`<div class="sum">`+['run','bike','swim'].map((sp,k)=>{
+    const l=wk.filter(x=>x.sport===sp),m=l.reduce((a,x)=>a+(x.minutes||0),0);
+    let extra='';
+    if(sp==='run'){const r=l.filter(x=>x.sendable),ok=r.filter(x=>status(x)==='ok').length;if(r.length)extra=`${ic('watch',13)}${ok}/${r.length}`}
+    if(sp==='swim'){const mt=l.reduce((a,x)=>a+(x.meters||0),0);if(mt)extra=(mt/1000).toFixed(1).replace('.0','')+' km'}
+    return `<div class="tile ${sp}" style="--i:${k+1}"><div class="k">${ICON[sp]} ${SPORT[sp]}</div><div class="n">${l.length}<small>${extra}</small></div><div class="s">${hm(m)||'—'}</div></div>`;
+  }).join('')+'</div>';
+  // lo que toca (hoy o lo próximo de esta semana): mosaico grande del color del deporte
+  if(off===0){
+    const nx=wk.filter(x=>x.day>=D.today)[0];
+    if(nx){
+      const k=items.filter(x=>x.day===nx.day).indexOf(nx),s=status(nx);
+      const lead=nx.day===D.today?'Hoy':nx.day===addDays(D.today,1)?'Mañana':(d=>d[0].toUpperCase()+d.slice(1))(DAYS[new Date(nx.day+'T12:00').getDay()]);
+      const meta=[hm(nx.minutes),nx.sport==='swim'&&nx.meters?nx.meters+' m':''].filter(Boolean).join(' · ');
+      h=h.replace('<div class="sum"',`<button class="ent m hero ${nx.sport}" data-d="${nx.day}" data-i="${k}"><div class="mtop"><span class="lead">${lead}</span>${s?`<span class="pill ${s}">${PILL[s]}</span>`:''}</div>
+        <div><div class="mt">${esc(nx.title)}</div>${meta?`<div class="em">${ICON[nx.sport]} ${meta}</div>`:''}${zbar(nx)}</div></button><div class="sum"`);
+    }
+  }
+  // la semana en mosaicos: cada día con sus entrenos; uno solo va a lo ancho
+  h+='<div class="mgrid">';
+  for(let i=0;i<7;i++){
+    const d=addDays(ws,i),dt=new Date(d+'T12:00'),its=items.filter(x=>x.day===d),past=d<D.today?'past':'';
+    h+=`<div class="mday ${d===D.today?'today':''} ${past}">${WDL[dt.getDay()]} ${+d.slice(8,10)}</div>`;
+    h+=its.length?its.map((x,k)=>{
+      const s=status(x),meta=[hm(x.minutes),x.sport==='swim'&&x.meters?x.meters+' m':''].filter(Boolean).join(' · ');
+      return `<button class="ent m ${x.sport} ${its.length===1?'w':''} ${past}" data-d="${d}" data-i="${k}"><div class="mtop"><span class="stag ${x.sport}">${sym(x.sport,13)}${SPORT[x.sport]}</span>${s?`<span class="pill ${s}">${PILL[s]}</span>`:''}</div>
+        <div><div class="mt">${esc(x.title)}</div>${meta?`<div class="em">${meta}</div>`:''}${zbar(x)}</div></button>`;
+    }).join(''):`<div class="mrest ${past}">Descanso</div>`;
+  }
+  h+='</div>';
+  // acciones de la semana
+  const wp=weekPending(),rm=removedIn(ws);
+  if(!job.running&&(st.a11y||TOUR.demo)){
+    if(wp.length){
+      const nch=wp.filter(x=>x.changed).length;
+      h+=`<button class="go" style="margin-top:16px;--i:12" id="gow" ${ready?'':'disabled'}>${I.watch} ${wp.length===1?'Pasar 1 carrera':'Pasar '+wp.length+' carreras'} al reloj</button>
+        <div class="note" style="--i:13">${nch?nch+(nch===1?' cambió':' cambiaron')+' (coach o tus zonas) · ':''}Al final se borran las rutinas de días pasados${rm.length?' y las que el coach quitó':''} (~${wp.length*3} min).</div>`;
+    }else if(rm.length){
+      h+=`<button class="go alt" style="margin-top:16px" id="clean" ${ready?'':'disabled'}>${I.clean} Quitar del reloj ${rm.length===1?'1 carrera':rm.length+' carreras'} que el coach quitó</button>`;
+    }
+  }
+  h+=`<button class="go alt" style="margin-top:16px" id="zonesBtn">${I.watch} Mis zonas de ritmo</button>`;
+  return h;
+}
+
+// ---------------------------------------------------------------- mis zonas (todo configurable)
+// Cada zona: nombre como lo escribe el coach en TrainingPeaks, ritmo rápido–lento, % del umbral (para pasos sin
+// nombre de zona), otros nombres y color. Se edita una copia (ZD) y se guarda al soltar el botón o al salir del campo.
+let zopen=null,ZD=null;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function zbounds(){
+  const ps=((ZD&&ZD.zones)||[]).filter(z=>z.pace).flatMap(z=>z.pace.map(mmss));
+  const lo=Math.min(mmss('3:30'),...ps),hi=Math.max(mmss('6:00'),...ps);
+  return [Math.floor((lo-10)/30)*30,Math.ceil((hi+10)/30)*30];
+}
+const zx=(v,[lo,hi])=>(hi-v)/(hi-lo)*100;
+function zstepper(k,f,label,val,aria){
+  return `<div class="zend"><small>${label}</small><div class="zstep">
+    <button data-z="${esc(k)}" data-f="${f}" data-d="-1" aria-label="${aria?aria[0]:'Menos'}">−</button><b id="zv-${esc(k)}-${f}">${esc(val)}</b>
+    <button data-z="${esc(k)}" data-f="${f}" data-d="1" aria-label="${aria?aria[1]:'Más'}">+</button></div></div>`;
+}
+const PACE_ARIA=['Más rápido','Más lento'];
+function zonesHtml(){
+  ZD=ZD||clone(CFG||{thr:'',exact:false,zones:[]});
+  let h=`<button class="back" id="back">${I.back} Semana</button>
+  <div class="zhead"><small>Tus ritmos por zona</small><h2>Mis zonas</h2>
+    <div class="zref"><span><b>${esc(ZD.thr||'—')}</b>umbral</span><span><b>${ZD.zones.length}</b>zonas</span><span><b>${ZD.exact?'Exacto':'Zona'}</b>ritmo por</span></div></div>`;
+  if(!ZD.zones.length)return h+zonesStartHtml();
+  const B=zbounds(),ticks=[];
+  for(let t=Math.ceil(B[0]/60)*60;t<=B[1];t+=60)ticks.push(t);
+  h+=`<div class="zhint">Toca una zona para editar su nombre, ritmo, % y color.</div><div class="zspec" id="zspec"><div class="zgrid">${ticks.map(t=>`<i style="left:${zx(t,B)}%"><em>${fmt(t)}</em></i>`).join('')}</div>`;
+  ZD.zones.forEach((z,i)=>{
+    const open=zopen===z.k;
+    let bar='';
+    if(z.pace){const l=zx(mmss(z.pace[1]),B);bar=`<span class="zbarx" id="zb-${esc(z.k)}" style="left:${l}%;width:${Math.max(4,zx(mmss(z.pace[0]),B)-l)}%"></span>`}
+    h+=`<button class="zrow ${open?'open':''}" data-zone="${esc(z.k)}" style="--zc:${z.c};--i:${i}">
+      <span class="zl"><span class="zk" style="color:${zink(z.c)}">${esc(z.k)}</span><span class="zr" id="zr-${esc(z.k)}">${z.pace?z.pace[0]+'–'+z.pace[1]:'sin ritmo'}</span></span>
+      <span class="zlane">${bar}</span><span class="zchev" aria-hidden="true">›</span></button>`;
+    if(open)h+=zeditHtml(z);
+  });
+  h+=`</div><button class="go alt" id="zadd" style="margin-top:12px">+ Agregar zona</button>
+  <div class="setup" style="margin-top:16px"><h2>Umbral y cálculo</h2>
+    <div class="zpair one">${zstepper('_','thr','Tu ritmo umbral (min/km)',ZD.thr||'4:30',PACE_ARIA)}</div>
+    <label class="tog"><input type="checkbox" id="zexact" ${ZD.exact?'checked':''}><span><b>Ritmo exacto del %</b><small>Si un paso no dice zona, el ritmo sale del % que puso el coach y tu umbral, en vez del rango de la zona.</small></span></label>
+    <div class="zsub">Rehacer todas las zonas desde el umbral</div>
+    <div class="row2"><button class="go alt" data-tpl="z5">Z1 a Z5</button><button class="go alt" data-tpl="aer">AER a PAE</button></div>
+  </div>
+  <div class="note" style="margin:12px 4px 0">Cómo elige Strider la zona de cada paso: 1) el nombre de la zona (o uno de sus otros nombres) escrito en el paso; 2) si no hay, el % del umbral que puso el coach. Los pasos “PAUSA” van sin ritmo; “trote” y “recuperación” van en la zona que digan o en la más lenta.</div>
+  <div style="height:130px"></div>`;
+  return h;
+}
+function zeditHtml(z){
+  const k=z.k;
+  return `<div class="zedit" style="--zc:${z.c}">
+    <label class="fld"><small>Nombre (como aparece en TrainingPeaks)</small><input class="zin" data-zk="${esc(k)}" data-f="k" value="${esc(k)}" maxlength="10" autocapitalize="characters" autocomplete="off"></label>
+    <label class="fld"><small>Descripción (opcional)</small><input class="zin" data-zk="${esc(k)}" data-f="name" value="${esc(z.name)}" maxlength="40" placeholder="Ej. Fondo suave" autocomplete="off"></label>
+    <div class="zsub">Ritmo (min/km)</div>
+    ${z.pace?`<div class="zpair">${zstepper(k,'p0','rápido',z.pace[0],PACE_ARIA)}${zstepper(k,'p1','lento',z.pace[1],PACE_ARIA)}</div>`
+      :`<button class="go alt sm" data-zact="setpace" data-zk="${esc(k)}">Ponerle ritmo</button>`}
+    <div class="zsub">% del umbral de TrainingPeaks <small>para pasos sin nombre de zona</small></div>
+    ${z.pct?`<div class="zpair">${zstepper(k,'c0','desde',z.pct[0]+'%')}${zstepper(k,'c1','hasta',z.pct[1]+'%')}</div>
+      <button class="zlink" data-zact="nopct" data-zk="${esc(k)}">No usar % en esta zona</button>`
+      :`<button class="go alt sm" data-zact="pct" data-zk="${esc(k)}">Usar % en esta zona</button>`}
+    <label class="fld"><small>Otros nombres que usa tu coach (separados por coma)</small><input class="zin" data-zk="${esc(k)}" data-f="alias" value="${esc(z.alias.join(', '))}" placeholder="Ej. FONDO, RODAJE" autocomplete="off"></label>
+    <div class="zsub">Color</div>
+    <div class="zcolors">${SP.PALETTE.map(c=>`<button class="zcol ${c===z.c?'sel':''}" data-zk="${esc(k)}" data-zc="${c}" style="background:${c}" aria-label="Color"></button>`).join('')}</div>
+    <button class="zdel" data-zact="del" data-zk="${esc(k)}">Borrar zona ${esc(k)}</button>
+  </div>`;
+}
+function zonesStartHtml(){
+  return `<div class="setup"><h2>Arma tus zonas</h2>
+    <p>Strider pone en cada paso el ritmo de la zona que escribió tu coach (por ejemplo “Z2”, “AEL” o “Fondo”). Empieza con una plantilla calculada desde tu ritmo umbral y después cambia nombres, ritmos y todo lo que quieras.</p>
+    <div class="zpair one">${zstepper('_','thr','Tu ritmo umbral (min/km) · el que aguantas ~1 hora',ZD.thr||'4:30',PACE_ARIA)}</div>
+    <button class="go" data-tpl="z5" style="margin-top:14px">Crear Z1 a Z5</button>
+    <button class="go alt" data-tpl="aer" style="margin-top:10px">Crear AER · AEL · AEM · UAN · AEI · PAE</button>
+    <button class="go alt" id="zblank" style="margin-top:10px">Empezar en blanco</button></div><div style="height:130px"></div>`;
+}
+// Un paso del botón: cambia solo ese número (y su barra) sin repintar, así se puede dejar presionado.
+function zoneStep(k,f,d){
+  if(f==='thr'){ZD.thr=fmt(Math.max(150,Math.min(600,mmss(ZD.thr||'4:30')+d)));const e=$('zv-_-thr');if(e)e.textContent=ZD.thr;return}
+  const z=ZD.zones.find(x=>x.k===k);if(!z)return;
+  const i=+f[1],e=$('zv-'+k+'-'+f);
+  if(f[0]==='p'){
+    const p=z.pace.map(mmss);p[i]=Math.max(120,Math.min(900,p[i]+d));if(p[0]>=p[1])return;
+    z.pace=p.map(fmt);if(e)e.textContent=z.pace[i];
+    const r=$('zr-'+k);if(r)r.textContent=z.pace[0]+'–'+z.pace[1];
+    const bar=$('zb-'+k),B=zbounds();if(bar){const l=zx(p[1],B);bar.style.left=l+'%';bar.style.width=Math.max(4,zx(p[0],B)-l)+'%'}
+  }else{
+    const p=[...z.pct];p[i]=Math.max(0,Math.min(250,p[i]+d));if(p[0]>p[1])return;z.pct=p;if(e)e.textContent=p[i]+'%';
+  }
+}
+function saveCfg(next){
+  CFG=SP.normalizeCfg(next)||{thr:'',exact:false,zones:[]};
+  ZD=clone(CFG);PL=SP.Planner(CFG);
+  try{Android.setZones(JSON.stringify(CFG))}catch(e){}
+  build();
+}
+function commitZones(){saveCfg(ZD);$('main')._h=null;render()}
+function zoneField(inp){
+  const z=ZD.zones.find(x=>x.k===inp.dataset.zk);if(!z)return;
+  const v=inp.value,f=inp.dataset.f;
+  if(f==='k'){
+    const k=SP.tokens(v).join('').slice(0,10);
+    if(!k){inp.value=z.k;return}
+    if(k!==z.k&&ZD.zones.some(x=>x.k===k)){alert('Ya tienes una zona llamada '+k);inp.value=z.k;return}
+    if(zopen===z.k)zopen=k;z.k=k;
+  }else if(f==='name')z.name=v;
+  else if(f==='alias')z.alias=v.split(',');
+  commitZones();
+}
+function zoneAction(act,k){
+  const z=ZD.zones.find(x=>x.k===k);if(!z)return;
+  if(act==='del'){if(!confirm('¿Borrar la zona '+k+'?'))return;ZD.zones=ZD.zones.filter(x=>x!==z);zopen=null}
+  else if(act==='setpace')z.pace=['5:00','5:30'];
+  else if(act==='pct')z.pct=[80,90];
+  else if(act==='nopct')z.pct=null;
+  commitZones();
+}
+function zoneAdd(){
+  let n=ZD.zones.length+1;while(ZD.zones.some(x=>x.k==='ZONA'+n))n++;
+  const fast=ZD.zones.filter(z=>z.pace).map(z=>mmss(z.pace[0]));
+  const top=fast.length?Math.min(...fast):mmss('5:30');
+  ZD.zones.push({k:'ZONA'+n,name:'',pace:[fmt(Math.max(150,top-25)),fmt(Math.max(165,top-1))],pct:null,alias:[],c:SP.PALETTE[ZD.zones.length%SP.PALETTE.length]});
+  zopen='ZONA'+n;commitZones();
+}
+function zoneTemplate(t){
+  if(ZD.zones.length&&!confirm('Se reemplazan todas tus zonas por la plantilla, calculada con tu umbral '+(ZD.thr||'4:30')+'. ¿Seguir?'))return;
+  ZD.thr=ZD.thr||'4:30';ZD.zones=SP.zonesFromThreshold(ZD.thr,t);zopen=null;commitZones();
+}
+
+// barrita de zonas: cada paso del tamaño de su duración
+function zbar(x){
+  if(!x.blocks||x.sport==='swim')return '';
+  const segs=[];
+  x.blocks.forEach(b=>{for(let r=0;r<(b.reps||1);r++)(b.reps?b.steps:[b]).forEach(s=>{
+    const sec=s.kind==='Tiempo'?s.value:s.value*(s.pace?(s.pace[0]+s.pace[1])/2:330)/1000;
+    segs.push([s.zone||'',sec])})});
+  const tot=segs.reduce((a,s)=>a+s[1],0);
+  if(!tot)return '';
+  return '<div class="zbar">'+segs.map(s=>`<i style="flex:${(s[1]/tot*1000).toFixed(0)}${s[0]?';background:'+zc(s[0]):''}"></i>`).join('')+'</div>';
+}
+
+function detailHtml(ready){
+  const dayItems=items.filter(x=>x.day===selDay);
+  if(selIdx>=dayItems.length)selIdx=0;
+  stepN=0;
+  let h=`<button class="back" id="back">${I.back} Semana</button>`;
+  if(dayItems.length>1)h+=`<div class="sports">${dayItems.map((x,i)=>`<button class="sp ${i===selIdx?'sel':''}" data-i="${i}">${ICON[x.sport]} ${SPORT[x.sport]}</button>`).join('')}</div>`;
+  const w=dayItems[selIdx];
+  return h+(w?card(w,ready):`<div class="empty"><div class="big">${ic('moon',40)}</div><p>${when(selDay)}<br><b>Sin entrenamiento</b></p></div>`);
+}
+
+function renderJob(){
+  const el=$('job');
+  if(jobHidden||!(job.running||job.ok!=null)){setH(el,'');jobMode='';return}
+  const mode=job.running?'run':job.ok?'ok':'bad',c=el.querySelector('.jobc');
+  if(c&&c.dataset.mode===mode){
+    c.querySelector('.bar div').style.width=(job.progress||3)+'%';
+    c.querySelector('.st').textContent=job.step||'';
+    c.querySelector('pre').textContent=(job.log||[]).join('\n');
+    return;
+  }
+  if(jobMode==='run'&&mode==='ok')try{Android.haptic('ok')}catch(e){}
+  jobMode=mode;
+  setH(el,`<div class="jobc" data-mode="${mode}">${job.running?'':`<button class="x" id="jobx" aria-label="Cerrar">${ic('x',20)}</button>`}
+    <div class="bar ${job.running?'run':''}"><div style="width:${job.progress||3}%"></div></div>
+    <div class="state ${mode==='ok'?'ok':mode==='bad'?'bad':''}">${mode==='ok'?`<span class="okmark">${I.check}</span>`:''}<span class="st">${esc(job.step)}</span></div>
+    <details class="log"><summary>Detalles</summary><pre>${esc((job.log||[]).join('\n'))}</pre></details>
+    ${mode==='bad'&&lastAction?`<button class="go" id="retry" style="margin-top:12px">${I.retry} Reintentar</button>`:''}</div>`);
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on('jobx',()=>{jobHidden=true;render()});
+  on('retry',()=>lastAction&&lastAction());
+}
+
+function bind(){
+  document.querySelectorAll('.nb').forEach(b=>b.onclick=()=>{weekStart=addDays(weekStart,7*+b.dataset.w);nextAnim='week';render()});
+  document.querySelectorAll('.ent').forEach(b=>b.onclick=()=>{selDay=b.dataset.d;selIdx=+b.dataset.i;view='detail';nextAnim='detail';render();scrollTo(0,0)});
+  document.querySelectorAll('.sp').forEach(b=>b.onclick=()=>{selIdx=+b.dataset.i;render()});
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on('back',goBack);
+  on('gow',()=>sendWeek());
+  on('clean',cleanWeek);
+  const w=items.filter(x=>x.day===selDay)[selIdx];
+  on('go',()=>send(w));
+  const openZones=()=>{zopen=null;ZD=null;view='zones';nextAnim='detail';render();scrollTo(0,0)};
+  on('zonesBtn',openZones);on('zonesBtn2',openZones);on('zonesSetup',openZones);
+  document.querySelectorAll('.zrow').forEach(r=>r.onclick=()=>{zopen=zopen===r.dataset.zone?null:r.dataset.zone;$('main')._h=null;render()});
+  // + y −: un toque = 1 (s o %), dejar presionado repite cada vez más rápido; al soltar se guarda.
+  document.querySelectorAll('.zstep button').forEach(btn=>{
+    let t=null,moved=false;
+    const stop=()=>{if(!t)return;clearTimeout(t);t=null;if(moved){moved=false;if(btn.dataset.f==='thr'&&!ZD.zones.length)return;commitZones()}};
+    const go=(n)=>{zoneStep(btn.dataset.z,btn.dataset.f,+btn.dataset.d);moved=true;t=setTimeout(()=>go(n+1),n?(n<8?110:50):420)};
+    btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);go(0)};
+    btn.onpointerup=btn.onpointercancel=btn.onpointerleave=stop;
+    btn.oncontextmenu=e=>e.preventDefault();
+  });
+  document.querySelectorAll('.zin').forEach(i=>{i.onchange=()=>zoneField(i);i.onkeydown=e=>{if(e.key==='Enter')i.blur()}});
+  document.querySelectorAll('[data-zact]').forEach(b=>b.onclick=()=>zoneAction(b.dataset.zact,b.dataset.zk));
+  document.querySelectorAll('.zcol').forEach(b=>b.onclick=()=>{const z=ZD.zones.find(x=>x.k===b.dataset.zk);if(z){z.c=b.dataset.zc;commitZones()}});
+  document.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>zoneTemplate(b.dataset.tpl));
+  on('zadd',zoneAdd);
+  on('zblank',()=>{ZD.zones=[];zoneAdd()});
+  const ex=$('zexact');if(ex)ex.onchange=()=>{ZD.exact=ex.checked;commitZones()};
+  bindSettings();
+}
+window.goBack=()=>{if(TOUR.on){endTour();return true}if(view==='week')return false;view='week';nextAnim='back';render();return true};
+
+function card(w,ready){
+  let body='';
+  if(w.sport==='swim'){
+    const lines=String(w.description||'').split(/\n+/).map(s=>s.trim()).filter(Boolean);
+    body=lines.length?lines.map((l,i)=>`<div class="swimline" style="--i:${i}"><span class="n">${i+1}</span><span>${esc(l.replace(/´/g,"'").replace(/¨/g,'"'))}</span></div>`).join(''):'<div class="info">Sin descripción</div>';
+    body+=`<div class="info">La natación la registras con tu banda; Huawei no permite cargarle rutinas de natación. Usa esta lista como guía.</div>`;
+  }else if(w.blocks){
+    body=w.blocks.map(b=>b.reps?`<div class="rep" style="--i:${stepN++}"><div class="rh">${b.reps} × serie</div>${b.steps.map(s=>stepRow(s,w.sport)).join('')}</div>`:stepRow(b,w.sport)).join('');
+    if(w.sport==='bike')body+=`<div class="info">Huawei no permite rutinas de bici personalizadas en el reloj. Guíate por estos bloques: en el reloj inicia <b>Ciclismo</b> y ve cambiando de zona.</div>`;
+  }else body=`<div class="info">${esc(w.description||'Sin estructura')}</div>`;
+
+  let actions='';
+  if(w.sendable&&w.day>=D.today&&dv.perm){
+    const wt=watch();
+    actions+=dv.bt===false?'<div class="warn">'+ic('bt',17)+' Bluetooth apagado: la rutina se guarda en Huawei Health, pero no llegará al reloj hasta que lo prendas.</div>'
+      :!wt?'<div class="warn">'+ic('alert',17)+' No encuentro un reloj Huawei vinculado por Bluetooth. Igual se guarda en Huawei Health.</div>'
+      :wt.on?`<div class="okline">${ic('watch',17)} ${esc(wt.name)} conectado: la rutina llegará al reloj.</div>`
+      :`<div class="warn">${ic('watch',17)} ${esc(wt.name)} desconectado: la rutina se guarda en Huawei Health, pero llegará al reloj hasta que se conecte.</div>`;
+  }
+  if(w.sport==='swim'&&dv.perm){const bd=band();if(bd)actions+=bd.on?`<div class="okline">${ic('band',17)} ${esc(bd.name)} conectada: inicia “Natación en piscina” en la banda.</div>`:`<div class="warn">${ic('band',17)} ${esc(bd.name)} desconectada.</div>`}
+  if(w.sendable&&w.day>=D.today){
+    const dis=!ready||job.running?'disabled':'';
+    if(w.changed)actions+=`<div class="warn" style="background:rgba(227,178,60,.14);color:#efc964">${ic('sync',17)} ${w.paceChanged?'Cambiaste tus zonas de ritmo después de pasarlo':'El coach cambió este entreno después de pasarlo'} (${esc(w.sent)}).</div><button class="go" id="go" ${dis}>${I.watch} Pasar la versión nueva</button>`;
+    else if(w.sent)actions+=`<div class="done">${I.check} Ya está en el reloj · ${esc(w.sent)}</div><button class="go alt" id="go" ${dis}>${I.retry} Volver a pasar</button>`;
+    else actions+=`<button class="go" id="go" ${dis}>${I.watch} Pasar al reloj</button>
+        <div class="note">Se abre Huawei Health y se arma sola (~3 min). No toques el teléfono mientras.</div>`;
+  }
+  const zs=[...new Set((w.blocks||[]).flatMap(b=>(b.reps?b.steps:[b]).map(s=>s.zone)).filter(Boolean))];
+  return `<div class="card"><div class="head ${w.sport}"><div class="badge">${sym(w.sport,34)}</div>
+    <div><div class="when">${when(w.day)}</div><div class="title">${esc(w.title)}</div><div class="dur">${hm(w.minutes)}${w.sport==='run'&&zs.length?' · '+zs.join(' · '):''}${w.sport==='swim'&&w.meters?' · '+w.meters+' m':''}</div></div></div>
+    <div class="body">${body}</div>${actions?`<div class="actions">${actions}</div>`:''}</div>`;
+}
+
+const dur=v=>v>=3600?Math.floor(v/3600)+' h'+(v%3600>=60?' '+Math.floor(v%3600/60)+' min':''):fmt(v);
+function stepRow(s,sport){
+  const what=s.kind==='Tiempo'?dur(s.value):s.value+' m';
+  const z=s.zone?`<span class="z" style="${zstyle(s.zone)}">${esc(s.zone)}</span>`:`<span class="z none">—</span>`;
+  const right=sport==='run'
+    ?(s.pace?`${fmt(s.pace[0])}–${fmt(s.pace[1])}<small>/km</small>`:'<small>sin ritmo</small>')
+    :(s.pct?`${s.pct[0]}–${s.pct[1]}%<small>de FTP</small>`:'');
+  return `<div class="step" style="--i:${stepN++}">${z}<div class="t"><b>${s.type==='Carrera'&&sport==='bike'?'Bloque':s.type} · ${what}</b><small>${esc(s.name)}</small></div><div class="v">${right}</div></div>`;
+}
+
+// ---------------------------------------------------------------- tutorial (recorrido guiado)
+// Se muestra la primera vez y desde Ajustes. Si aún no hay entrenos, enseña una semana de ejemplo (no se pasa nada al reloj).
+const TOUR={on:false,demo:false,i:0,savedPL:null};
+const TOUR_STEPS=[
+  {t:'¡Hola! Soy Strider',x:'Paso los entrenos que tu coach te carga en TrainingPeaks a tu reloj Huawei, con <b>tus</b> ritmos por zona. Te enseño cómo en un minuto.'},
+  {sel:'#refresh',t:'1. Conecta TrainingPeaks',x:'Toca aquí. La primera vez se abre TrainingPeaks dentro de la app para que inicies sesión. Después Strider revisa solo cada día, a la hora que elijas.'},
+  {sel:'.ent.m.hero',t:'2. Lo que toca',x:'Hoy o tu próximo entreno. Tócalo para ver cada paso con su zona y su ritmo, tal como llegará al reloj.'},
+  {sel:()=>document.querySelector('.mgrid .ent.m:not(.past) .pill')?.closest('.ent')||document.querySelector('.mgrid .ent.m:not(.past)')||document.querySelector('.mgrid .ent.m'),t:'3. Tu semana',x:'Cada día con sus entrenos. Las etiquetas te dicen el estado: <b>Por pasar</b>, <b>En el reloj</b> o <b>Cambió</b> (el coach lo editó o cambiaste tus zonas).',xtri:' Natación y bici salen como guía: Huawei no deja pasarlas al reloj.'},
+  {sel:'#gow',t:'4. Pasar al reloj',x:'Un botón para toda la semana. Strider abre Huawei Health y arma cada rutina solo (unos 3 min por entreno). No toques el teléfono mientras. Al final borra las rutinas de días pasados.'},
+  {sel:'#zonesBtn',t:'5. Mis zonas',x:'Aquí pones tus zonas: nombre como lo escribe tu coach (Z2, AEL, Fondo…), ritmo rápido–lento, otros nombres y el % del umbral. Todo se puede cambiar.'},
+  {sel:'#setBtn',t:'6. Ajustes',x:'La hora de la revisión diaria, si quieres que pase los cambios solo, tu sesión de TrainingPeaks, actualizaciones de la app y este tutorial.'},
+  {sel:'.chip',t:'7. Todo en verde',x:'Si dice <b>Listo</b>, está todo. Si dice <b>Falta permiso</b>, activa la accesibilidad de Strider (te sale la tarjeta para hacerlo).'},
+  {t:'¡Listo para correr!',x:'Empieza por <b>Mis zonas</b> y luego toca <b>Actualizar desde TrainingPeaks</b>. Puedes volver a ver esto en Ajustes.'},
+];
+function demoWorkouts(){
+  const ws=mondayOf(D.today),day=n=>addDays(ws,n),td=Math.round((new Date(D.today+'T12:00')-new Date(ws+'T12:00'))/864e5);
+  const S=(name,value,unit,min,max,cls='active')=>({name,value,unit,cls,min,max});
+  const one=(...s)=>({type:'step',reps:1,steps:s}),rep=(n,...s)=>({type:'repetition',reps:n,steps:s});
+  const k=CFG&&CFG.zones.length?CFG.zones.map(z=>z.k):['Z1','Z2','Z3','Z4','Z5'];
+  const z=i=>k[Math.min(k.length-1,Math.round(i*(k.length-1)/4))];
+  return [
+    {day:day(td),sport:'run',title:'Series 6 × 800',description:'',structure:{blocks:[one(S(z(1),15,'minute',65,78)),rep(6,S(z(4),800,'meter',102,108),S('PAUSA',90,'second')),one(S(z(0),10,'minute',60,70))]}},
+    {day:day((td+1)%7),sport:'run',title:'Rodaje suave',description:'',_sent:'hoy 07:10',structure:{blocks:[one(S(z(1),50,'minute',70,80))]}},
+    {day:day((td+1)%7),sport:'swim',title:'Técnica',description:'300 calentamiento\n8 × 50 técnica\n200 suave',meters:1000},
+    {day:day((td+3)%7),sport:'run',title:'Tempo 3 × 10 min',description:'',_sent:'ayer 21:00',_changed:true,structure:{blocks:[one(S(z(1),15,'minute',65,78)),rep(3,S(z(3),10,'minute',92,97),S('trote',2,'minute',0,0,'rest')),one(S(z(0),10,'minute',60,70))]}},
+    {day:day((td+4)%7),sport:'bike',title:'Rodillo Z2',description:'',hours:1},
+    {day:day((td+5)%7),sport:'run',title:'Fondo 16 km',description:'',structure:{blocks:[one(S(z(1),16,'kilometer',72,82))]}},
+  ].filter(w=>w.day>=D.today||w.day===day(td));
+}
+function startTour(){
+  TOUR.on=true;TOUR.i=0;TOUR.demo=!(D.workouts||[]).length;
+  if(TOUR.demo&&!(CFG&&CFG.zones.length)){TOUR.savedPL=PL;PL=SP.Planner({thr:'4:30',zones:SP.zonesFromThreshold('4:30','z5')})}
+  view='week';weekStart=mondayOf(D.today);build();$('main')._h=null;render();scrollTo(0,0);
+  showStep();
+}
+function endTour(){
+  TOUR.on=false;const t=$('tour');if(t)t.remove();document.body.classList.remove('touring');
+  if(TOUR.demo){TOUR.demo=false;if(TOUR.savedPL){PL=TOUR.savedPL;TOUR.savedPL=null}build();$('main')._h=null;render()}
+  lsSet('tourDone',1);scrollTo({top:0,behavior:'smooth'});
+}
+function showStep(){
+  const s=TOUR_STEPS[TOUR.i];
+  let el=!s.sel?null:typeof s.sel==='function'?s.sel():document.querySelector(s.sel);
+  document.body.classList.add('touring');
+  if(el&&!el.getClientRects().length)el=null;
+  let ov=$('tour');
+  if(!ov){ov=document.createElement('div');ov.id='tour';document.body.appendChild(ov)}
+  const last=TOUR.i===TOUR_STEPS.length-1;
+  const dots=TOUR_STEPS.map((_,i)=>`<i class="${i===TOUR.i?'on':''}"></i>`).join('');
+  const place=()=>{
+    const H=innerHeight;
+    let hole='',top=0,bot=0;
+    if(el){
+      const r=el.getBoundingClientRect(),p=8;
+      top=Math.max(8,r.top-p);bot=Math.min(H-8,r.bottom+p);
+      hole=`<div class="thole" style="left:${r.left-p}px;top:${top}px;width:${r.width+2*p}px;height:${Math.max(0,bot-top)}px"></div>`;
+    }
+    ov.className=el?'':'dim';
+    ov.innerHTML=`${hole}<div class="tcard" style="visibility:hidden"><div class="tdots">${dots}</div><h3>${s.t}</h3><p>${s.x}${s.xtri&&!onlyRun()?s.xtri:''}</p>
+      <div class="tbtns"><button class="tskip" id="tskip">${last?'':'Saltar'}</button><button class="tnext" id="tnext">${last?'¡Empezar!':TOUR.i?'Siguiente':'Ver cómo'}</button></div></div>`;
+    // La tarjeta va donde quepa: abajo del elemento, arriba, o sobre la parte de abajo de la pantalla.
+    const c=ov.querySelector('.tcard'),ch=c.offsetHeight;
+    let y=(H-ch)/2;
+    if(el)y=H-bot>=ch+24?bot+12:top>=ch+24?top-ch-12:H-ch-16;
+    c.style.top=Math.max(12,Math.min(H-ch-12,y))+'px';c.style.visibility='';
+    $('tnext').onclick=()=>{try{Android.haptic('tap')}catch(e){}if(last)endTour();else{TOUR.i++;showStep()}};
+    $('tskip').onclick=()=>{if(!last)endTour()};
+    ov.onclick=e=>{if(e.target===ov||e.target.classList.contains('thole'))e.stopPropagation()};
+  };
+  if(el){
+    const r=el.getBoundingClientRect();
+    let fixed=false;for(let n=el;n&&n!==document.body;n=n.parentElement)if(getComputedStyle(n).position==='fixed'){fixed=true;break}
+    if(!fixed&&(r.top<70||r.bottom>innerHeight-110)){
+      // Centrado si cabe; si es más alto que la pantalla, desde su parte de arriba.
+      const y=scrollY+r.top-(r.height<innerHeight-260?(innerHeight-r.height)/2:90);
+      scrollTo({top:Math.max(0,y),behavior:'instant'});requestAnimationFrame(()=>setTimeout(place,80))}
+    else place();
+  }else place();
+}
+
+// ---------------------------------------------------------------- acciones
+// Con cada envío va la lista de carreras de esa semana: la app borra las rutinas de semanas
+// pasadas y las de esa semana que ya no están en TrainingPeaks.
+// En el reloj solo se quedan las de hoy en adelante; las de días pasados ya no sirven y se borran al pasar.
+function keepFor(day){const ws=mondayOf(day),we=addDays(ws,6);return items.filter(x=>x.sendable&&x.day>=ws&&x.day<=we&&x.day>=D.today).map(x=>x.plan.name)}
+const pastSent=ws=>{const we=addDays(ws,6);return items.filter(x=>x.sent&&x.day>=ws&&x.day<=we&&x.day<D.today).map(x=>x.day)};
+function removedIn(ws){const we=addDays(ws,6);return (D.removed||[]).filter(d=>d>=ws&&d<=we)}
+const withWeek=(w,cleanup=true)=>({...w.plan,keep:keepFor(w.day),forget:[...removedIn(mondayOf(w.day)),...pastSent(mondayOf(w.day))],cleanup});
+function startJob(day,step){jobHidden=false;job={running:true,day,progress:2,step};render();scrollTo({top:0,behavior:'smooth'});setTimeout(pollJob,1000)}
+function send(w){
+  if(job.running||!w)return;
+  if(TOUR.demo||D.demo){alert('Es una semana de ejemplo: no se pasa nada al reloj.');return}
+  const err=Android.send(JSON.stringify(withWeek(w)),w.day);
+  if(err){alert(err);return}
+  rememberPaces([w]);
+  lastAction=()=>send(w);startJob(w.day,'Abriendo Huawei Health…');
+}
+function weekPending(){
+  const ws=weekStart,we=addDays(ws,6);
+  return items.filter(x=>x.day>=D.today&&x.day>=ws&&x.day<=we&&(status(x)==='todo'||status(x)==='chg'));
+}
+function sendWeek(fromNotif){
+  if(job.running)return;
+  if(TOUR.demo||D.demo){alert('Es una semana de ejemplo: no se pasa nada al reloj.');return}
+  if(fromNotif){weekStart=mondayOf(D.today);view='week'}
+  const list=weekPending();
+  if(!list.length){if(!fromNotif)alert('No hay carreras pendientes esta semana.');else if(removedIn(weekStart).length)cleanWeek();return}
+  const err=Android.sendMany(JSON.stringify(list.map((w,i)=>({plan:withWeek(w,i===list.length-1),day:w.day}))));
+  if(err){alert(err);return}
+  rememberPaces(list);
+  lastAction=()=>sendWeek();startJob(list[0].day,'Carrera 1 de '+list.length+' · Abriendo Huawei Health…');
+}
+function cleanWeek(){
+  if(job.running)return;
+  if(TOUR.demo||D.demo){alert('Es una semana de ejemplo: no se pasa nada al reloj.');return}
+  const ws=weekStart,day=ws<D.today?D.today:ws;
+  const err=Android.cleanup(JSON.stringify({day,keep:keepFor(day),forget:removedIn(ws)}));
+  if(err){alert(err);return}
+  lastAction=cleanWeek;startJob(day,'Abriendo Huawei Health…');
+}
+window.sendWeek=sendWeek;
+function pollJob(){job=JSON.parse(Android.job());if(job.running)setTimeout(pollJob,1000);else if(job.ok!=null){loadData();return}render()}
+// Modo capturas (solo por adb): semana de ejemplo, con "hoy" en martes para que se vean días por venir.
+function loadData(){D=JSON.parse(Android.data());if(D.demo)D.today=addDays(mondayOf(D.today),1);build();render()}
+function loadStatus(){const s=JSON.parse(Android.status());if(JSON.stringify(s)!==JSON.stringify(st)){st=s;render()}}
+window.tpStatus=msg=>{$('refl').textContent=msg||'Actualizar desde TrainingPeaks';$('refresh').classList.toggle('busy',!!msg&&msg.endsWith('…'))};
+window.onTpData=()=>{tpStatus('Actualizado');setTimeout(()=>tpStatus(''),2500);loadData()};
+window.onResumeApp=()=>{loadStatus();loadDevices();loadData();pollJob()};
+$('refresh').onclick=()=>{tpStatus('Conectando con TrainingPeaks…');Android.refresh()};
+// vibración corta en cada botón
+document.addEventListener('click',e=>{if(e.target.closest('button'))try{Android.haptic('tap')}catch(x){}},true);
+$('setBtn').onclick=()=>{if(!TOUR.on)openSettings()};
+loadData();loadStatus();loadDevices();pollJob();setInterval(loadStatus,3000);setInterval(loadDevices,4000);
+// Primera vez: tutorial. Luego, una vez al día, ver si hay versión nueva en GitHub.
+loadSettings();build();render();
+if(!SET.profile)setTimeout(()=>askProfile(()=>{if(!ls('tourDone','0'))startTour()}),400);
+else if(!ls('tourDone','0'))setTimeout(startTour,500);
+try{Android.updateCheck(false)}catch(e){}setTimeout(pollUpdate,2500);
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+# Strider
+
+**Pasa a tu reloj Huawei los entrenos que tu coach te carga en TrainingPeaks, con tus ritmos por zona.**
+
+Strider lee tu semana de TrainingPeaks, convierte cada paso (calentamiento, series, pausas, relajación) al ritmo de **tus** zonas y arma la rutina en Huawei Health por ti. Huawei Health la manda al reloj. Sin copiar nada a mano.
+
+App para Android, gratis y de código abierto.
+
+<p>
+<img src="docs/semana.png" width="200" alt="Semana">
+<img src="docs/detalle.png" width="200" alt="Detalle de un entreno">
+<img src="docs/zonas.png" width="200" alt="Mis zonas">
+<img src="docs/editor.png" width="200" alt="Editor de zonas">
+</p>
+
+## ¿Qué hace?
+
+- **Semana de TrainingPeaks:** inicias sesión una sola vez dentro de la app. Después Strider revisa sola cada día, a la hora que elijas.
+- **Tus ritmos:** cada paso llega al reloj con el rango de ritmo de su zona (por ejemplo «Z2 → 5:10–5:40/km»). Las zonas son 100 % configurables.
+- **Un botón para toda la semana:** abre Huawei Health y arma cada rutina solo (unos 3 min por entreno). Al final borra las rutinas de días pasados.
+- **Avisos de cambios:** si tu coach edita un entreno o cambias tus zonas, sale como **Cambió** y te avisa con una notificación.
+- **Modo automático (opcional):** al desbloquear el teléfono, Strider pasa los cambios solo.
+- **Solo correr o triatlón:** si solo corres, se ocultan natación y bici. Si haces triatlón, se ven como guía.
+- **Tutorial** la primera vez (y cuando quieras, desde Ajustes).
+- **Se actualiza sola:** te avisa cuando hay versión nueva aquí en GitHub.
+
+> **Natación y bici no se pueden pasar al reloj.** Huawei Health solo acepta rutinas personalizadas de carrera. Strider te muestra esos entrenos para que te guíes, pero al reloj solo pasan carreras y caminatas.
+
+## Requisitos
+
+| Necesitas | Detalle |
+|---|---|
+| Teléfono Android 8 o más nuevo | Con el teléfono **en español** (Strider lee los botones de Huawei Health en español). |
+| **Huawei Health en su última versión** | Actualízala antes de empezar: Huawei Health → **Yo → Buscar actualizaciones**. |
+| **Strider en su última versión** | La app te avisa; también puedes ir a Ajustes → **Buscar actualización**. |
+| Reloj o banda Huawei vinculado en Huawei Health | Watch Fit, Watch GT, Watch 4/5, Watch D, Band… cualquiera que acepte **rutinas de carrera personalizadas**. |
+| Cuenta de TrainingPeaks | Gratis o Premium, con los entrenos de tu coach **estructurados** (con pasos). |
+
+> Mantén **las dos apps actualizadas** (Strider y Huawei Health). Cuando Huawei cambia sus pantallas, sale una versión nueva de Strider que se adapta. Con versiones viejas puede fallar.
+
+## Instalar
+
+1. En el teléfono, abre **[Releases](https://github.com/cxrlind7/strider/releases/latest)** y descarga **`Strider.apk`**.
+2. Ábrelo. Android pedirá permiso para **instalar apps desconocidas** desde tu navegador o tus archivos: actívalo e instala.
+3. Abre Strider:
+   1. Elige **Solo correr** o **Triatlón**.
+   2. Mira el tutorial (1 minuto).
+   3. **Activa el permiso de accesibilidad.** Toca «Abrir accesibilidad» → **Strider** → actívalo. Con él, Strider toca Huawei Health por ti, y solo cuando le pides pasar un entreno.
+      - Si sale **«Configuración restringida»** (Android 13 o más nuevo): ve a Ajustes del teléfono → Apps → Strider → menú ⋮ (arriba a la derecha) → **Permitir configuración restringida**, y vuelve a activar el permiso.
+   4. **Configura tus zonas** (ver abajo).
+   5. Toca **Actualizar desde TrainingPeaks** e **inicia sesión** con tu cuenta. Solo es la primera vez: la sesión queda guardada en el teléfono. Strider nunca guarda tu contraseña.
+
+<p>
+<img src="docs/perfil.png" width="200" alt="¿Qué entrenas?">
+<img src="docs/tutorial.png" width="200" alt="Tutorial">
+<img src="docs/ajustes.png" width="200" alt="Ajustes">
+<img src="docs/corredor.png" width="200" alt="Modo solo correr">
+</p>
+
+## Uso diario
+
+1. Toca **Actualizar desde TrainingPeaks** (o espera la revisión diaria).
+2. Revisa la semana. Cada entreno dice **Por pasar**, **En el reloj** o **Cambió**.
+3. Toca **Pasar N carreras al reloj**. **No toques el teléfono** mientras Strider trabaja en Huawei Health (~3 min por entreno).
+4. Listo: la rutina queda en Huawei Health y llega al reloj, entre tus rutinas de carrera. Su nombre empieza con la fecha, por ejemplo «05/01 Series».
+
+En **Ajustes** eliges:
+- La hora de la revisión diaria.
+- Qué hacer cuando hay cambios:
+  - **Avisarme:** te llega una notificación con el botón «Pasar al reloj».
+  - **Pasarlos solo:** al desbloquear el teléfono, Strider espera 10 s (puedes cancelar) y los pasa.
+
+## Zonas de ritmo
+
+En **Mis zonas** cada zona tiene:
+
+- **Nombre:** como lo escribe tu coach en los pasos de TrainingPeaks (`Z2`, `AEL`, `FONDO`…).
+- **Ritmo rápido–lento** (min/km): lo que llega al reloj.
+- **Otros nombres** (opcional): sinónimos que usa tu coach (`VO2`, `SPRINT`, `RODAJE`…).
+- **% del umbral** (opcional): para los pasos que no dicen zona, se usa el % que puso el coach en TrainingPeaks.
+- **Color.**
+
+Cómo elige Strider la zona de cada paso:
+1. Si el paso nombra una zona (o uno de sus otros nombres), usa esa.
+2. Si no, usa el % del umbral que puso el coach.
+3. En calentamiento y relajación gana la zona más suave entre el nombre y el %.
+4. **PAUSA** va sin ritmo (descanso total). **Trote** y **recuperación** van en la zona que digan o en la más lenta.
+5. Antes y después de los **progresivos** se agrega 1 min de pausa total. Las pausas entre progresivos son las que puso el coach.
+
+Para empezar rápido hay plantillas que se calculan con tu **ritmo umbral** (el que aguantas ~1 hora):
+- **Z1 a Z5.**
+- **AER · AEL · AEM · UAN · AEI · PAE.**
+
+Después cambias nombres y ritmos como quieras. Con **Ritmo exacto del %**, los pasos sin zona usan el % exacto de tu umbral en lugar del rango de la zona.
+
+## Actualizar
+
+- **Strider:** cuando hay versión nueva, aparece una tarjeta **«Nueva versión»** → **Actualizar Strider** (Android pide confirmar). Se conservan tus zonas, tu sesión y tu historial. También: Ajustes → **Buscar actualización**, o descarga el APK de [Releases](https://github.com/cxrlind7/strider/releases/latest) e instálalo encima.
+- **Huawei Health:** Huawei Health → **Yo → Buscar actualizaciones**.
+
+## Problemas frecuentes
+
+| Pasa esto | Haz esto |
+|---|---|
+| Dice **«Falta permiso»**, o **«Vuelve a prender el permiso»** después de actualizar | Accesibilidad → Strider → **apágalo y préndelo**. Android a veces lo deja dormido al actualizar una app. |
+| **«Configuración restringida»** al activar el permiso | Ajustes del teléfono → Apps → Strider → ⋮ → **Permitir configuración restringida**. |
+| **«Tu sesión de TrainingPeaks venció»** | Abre Strider → Actualizar → vuelve a iniciar sesión. |
+| **«No apareció…»** al pasar un entreno | 1) Actualiza Huawei Health y Strider a la última versión. 2) No toques el teléfono mientras pasa. 3) Toca **Reintentar**. Si sigue fallando, abre un [issue](https://github.com/cxrlind7/strider/issues) con el texto de «Detalles». |
+| La rutina no llega al reloj | Revisa que el reloj esté conectado por Bluetooth a Huawei Health. La rutina queda guardada y se manda al conectarse. |
+| No aparece natación ni bici | Estás en **Solo correr**. Cámbialo en Ajustes → Qué entrenas. |
+
+## Privacidad
+
+- **Tu contraseña:** Strider no la ve ni la guarda. Inicias sesión en la página oficial de TrainingPeaks, abierta dentro de la app, y la sesión queda en el teléfono.
+- **Tus datos:** entrenos, zonas e historial se quedan en tu teléfono. No hay servidores de Strider.
+- **Conexiones:** Strider solo se conecta a TrainingPeaks (tu semana) y a GitHub (para saber si hay versión nueva).
+- **Accesibilidad:** solo actúa dentro de Huawei Health y solo cuando le pides pasar o limpiar entrenos.
+
+Strider no está afiliado a Huawei ni a TrainingPeaks. Las marcas son de sus dueños.
+
+---
+
+## Para desarrolladores
+
+```
+app/
+  AndroidManifest.xml
+  build.ps1            compila sin Gradle (aapt2 + javac + d8 + apksigner)
+  assets/index.html    interfaz (WebView)
+  assets/plan.js       conversión TrainingPeaks → rutina (sin Android: se prueba con node)
+  src/com/tpreloj/     Java: servicio de accesibilidad, revisión diaria, actualizaciones
+tests/plan.test.js     pruebas de la conversión
+release.ps1            nueva versión: sube el número, compila y publica en GitHub Releases
+```
+
+- **Pruebas:** `npm test` (Node 18 o más nuevo). Corren solas en cada push (GitHub Actions).
+- **Compilar:** `pwsh -File app/build.ps1`. Requiere Android SDK (build-tools 33.0.2, platform android-33), JDK 17 y Python. La primera vez crea una llave de firma local.
+- **Publicar:** `pwsh -File release.ps1 -Version 2.1 -Notes "Qué cambió"`.
+
+**La llave de firma no está en el repo.** Las actualizaciones solo se instalan encima de una versión firmada con la misma llave. Si compilas tu propia versión, tendrás que desinstalar la oficial primero.
+
+Licencia: [MIT](LICENSE).

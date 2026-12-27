@@ -1,0 +1,6 @@
+{
+  "name": "strider",
+  "private": true,
+  "description": "Pruebas de la conversión TrainingPeaks → Huawei Health",
+  "scripts": { "test": "node --test tests/plan.test.js" }
+}
