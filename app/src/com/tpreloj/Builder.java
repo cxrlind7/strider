@@ -236,10 +236,13 @@ class Builder {
             List<N> inc = find(n, "hwadvancednumberpicker_increment", null, null);
             List<N> dec = find(n, "hwadvancednumberpicker_decrement", null, null);
             boolean done = true;
+            StringBuilder read = new StringBuilder();
             for (int col = 0; col < targets.length; col++) {
                 if (targets[col] < 0) continue;
                 int st = steps != null && steps[col] > 0 ? steps[col] : 1;
-                String t = tv.get(col).desc.isEmpty() ? tv.get(col).text : tv.get(col).desc;
+                N cur = selected(tv, inc, dec, col);
+                String t = cur.desc.isEmpty() ? cur.text : cur.desc;
+                read.append(col == 0 ? "" : ":").append(num(t));
                 int diff = (targets[col] - num(t)) / st;
                 int w = wraps != null ? wraps[col] : 0;
                 if (w > 0 && Math.abs(diff) > w / 2) diff -= w * (diff > 0 ? 1 : -1);
@@ -254,9 +257,30 @@ class Builder {
                 waitFor(Builder::noDialog, 4000, "que se cierre el selector");
                 return;
             }
+            if (round >= 2) svc.log("Selector: leí " + read + " (" + tv.size() + " números a la vista)");
             Ui.sleep(400);
         }
         throw new Fail("No pude fijar el selector");
+    }
+
+    /** El número elegido de una columna. En teléfonos Huawei (EMUI) también se leen los números de
+     *  arriba y abajo, así que se toma el que queda entre las flechas de esa columna. */
+    N selected(List<N> tv, List<N> inc, List<N> dec, int col) {
+        if (col < inc.size() && col < dec.size()) {
+            N a = inc.get(col), b = dec.get(col);
+            int top = Math.min(a.cy(), b.cy()), bottom = Math.max(a.cy(), b.cy());
+            int midY = (top + bottom) / 2, midX = (a.cx() + b.cx()) / 2;
+            N best = null;
+            int bestD = 0;
+            for (N x : tv) {
+                if (x.cx() < Math.min(a.r.left, b.r.left) || x.cx() > Math.max(a.r.right, b.r.right)
+                        || x.cy() <= top || x.cy() >= bottom) continue;
+                int d = Math.abs(x.cy() - midY) + Math.abs(x.cx() - midX);   // el más cercano al centro de la columna
+                if (best == null || d < bestD) { best = x; bestD = d; }
+            }
+            if (best != null) return best;
+        }
+        return tv.get(col);
     }
 
     void scrollBottom() {
