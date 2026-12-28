@@ -136,8 +136,9 @@
     window.StriderWeb = true;
     // La interfaz define onTpData/onIntervals después: se llaman cuando ya existan.
     const later = name => () => { const t = setInterval(() => { if (window[name]) { clearInterval(t); window[name](); } }, 50); };
-    window.addEventListener('DOMContentLoaded', () => A.init({ onTpData: later('onTpData'), onIntervals: later('onIntervals'),
-      onIntervalsError: msg => setTimeout(() => alert(msg), 600) }));
+    const ui = { onTpData: later('onTpData'), onIntervals: later('onIntervals'), onIntervalsError: msg => setTimeout(() => alert(msg), 600) };
+    window.addEventListener('DOMContentLoaded', () => A.init(ui));
+    window.addEventListener('hashchange', () => A.init(ui));     // otra semana con Strider ya abierto
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { create };

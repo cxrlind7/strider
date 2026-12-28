@@ -150,6 +150,14 @@ details.log{margin-top:10px;font-size:12px;color:var(--mute)} details.log pre{wh
 .setup{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:20px;margin-bottom:16px;border-top:4px solid var(--run)}
 .setup h2{margin:0 0 6px;font-size:19px}
 .setup p{margin:6px 0 14px;color:var(--mute);font-size:14px}
+.ivadv{margin-top:12px}.ivadv summary{cursor:pointer;color:var(--deep);font-weight:600;font-size:14px;padding:6px 0}
+.ivadv input{width:100%;box-sizing:border-box}
+.guide{list-style:none;margin:0;padding:0;counter-reset:none}
+.guide>li{display:flex;gap:14px;background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.guide .gn{flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#ffb08a,#f0705a 55%,#d9533f)}
+.guide h3{margin:4px 0 6px;font-size:17px}.guide p{margin:0;color:var(--mute);font-size:14px;line-height:1.5}
+.guide a{color:var(--deep)}.guide .gl{margin:10px 0 0;padding-left:18px;color:var(--mute);font-size:14px;line-height:1.5}.guide .gl li{margin-bottom:6px}
+.guide .gcopy{margin-top:12px}
 .empty{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:30px 22px;text-align:center;color:var(--mute)}
 .empty .big{font-size:40px}
 
@@ -464,8 +472,14 @@ select{appearance:auto}
   <div id="main"></div>
 </main>
 <div class="dock"><div class="in"><button class="refresh" id="refresh"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span id="refl">Actualizar desde TrainingPeaks</span></button></div><div class="upd" id="upd"></div></div>
+<script src="tp-fetch.js"></script>
+<script src="intervals.js"></script>
 <script src="plan.js"></script>
+<script src="tutorial-web.js"></script>
+<script src="web.js"></script>
 <script>
+// En el navegador (iPhone, PC…) web.js pone su propio "Android": las carreras van a Intervals.icu, no a Huawei Health directo.
+const WEB=!!window.StriderWeb;
 // ---------------------------------------------------------------- tus zonas de ritmo (la conversión vive en plan.js)
 const SP=window.StriderPlan,{mmss,fmt}=SP;
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}};
@@ -572,13 +586,14 @@ function build(){
 }
 // en el reloj / cambió en TrainingPeaks / por pasar
 const status=it=>!it.sendable?null:it.changed?'chg':it.sent?'ok':it.day>=D.today?'todo':null;
-const PILL={ok:ic('check',13)+'En el reloj',chg:ic('sync',13)+'Cambió',todo:'Por pasar'};
+const PILL={ok:ic('check',13)+(WEB?'En Intervals':'En el reloj'),chg:ic('sync',13)+'Cambió',todo:'Por pasar'};
 let stepN=0;
 
 // ---------------------------------------------------------------- dispositivos
 const watch=()=>(dv.list||[]).find(x=>x.kind==='watch');
 const band=()=>(dv.list||[]).find(x=>x.kind==='band');
 function devsHtml(){
+  if(WEB)return '';                       // el navegador no ve el Bluetooth del teléfono
   if(dv.perm===false)return `<button class="dev btn" onclick="Android.askBt()">${ic('bt',16)} Permitir ver mis dispositivos</button>`;
   if(dv.bt===false)return `<span class="dev"><span class="dot"></span>${ic('bt',16)} Bluetooth apagado</span>`;
   const l=dv.list||[];
@@ -592,17 +607,19 @@ function render(){
   if(!D.today)return;
   const t=new Date(D.today+'T12:00');
   $('hello').textContent=DAYS[t.getDay()][0].toUpperCase()+DAYS[t.getDay()].slice(1)+' '+D.today.slice(8,10)+'/'+D.today.slice(5,7);
-  const ready=st.a11y&&st.health;
+  const ready=WEB?!!st.intervals:st.a11y&&st.health;
   $('dot').className='dot'+(ready?' on':'');
-  $('st').textContent=!st.health?'Falta Huawei Health':st.a11y?'Listo':'Falta permiso';
+  $('st').textContent=WEB?(st.intervals?'Listo':'Falta Intervals'):!st.health?'Falta Huawei Health':st.a11y?'Listo':'Falta permiso';
   setH($('devs'),devsHtml());
   setH($('setup'),view==='week'?setupHtml():'');
   renderJob();
   const m=$('main');
-  const empty=!items.length&&view!=='zones'&&view!=='settings';
-  const html=empty?`<div class="empty"><div class="big">${ic('inbox',40)}</div><p>Toca <b>${SET.tp?'Actualizar desde TrainingPeaks':'Iniciar sesión en TrainingPeaks'}</b> para traer tu semana. La primera vez te pide iniciar sesión; después se revisa solo cada día.</p></div>
+  const empty=!items.length&&view!=='zones'&&view!=='settings'&&view!=='guide';
+  const html=empty&&WEB?`<div class="empty"><div class="big">${ic('inbox',40)}</div><p>Abre <b>TrainingPeaks</b> en Safari y toca el marcador <b>Strider</b> para traer tu semana. ¿Aún no tienes el marcador? Mira la guía.</p>
+      <button class="go" style="margin-top:14px" onclick="openGuide()">Ver la guía</button><button class="go alt" style="margin-top:10px" id="zonesBtn">Mis zonas de ritmo</button></div>`
+    :empty?`<div class="empty"><div class="big">${ic('inbox',40)}</div><p>Toca <b>${SET.tp?'Actualizar desde TrainingPeaks':'Iniciar sesión en TrainingPeaks'}</b> para traer tu semana. La primera vez te pide iniciar sesión; después se revisa solo cada día.</p></div>
       <button class="go alt" style="margin-top:14px" id="zonesBtn">Mis zonas de ritmo</button>`
-    :view==='detail'?detailHtml(ready):view==='zones'?zonesHtml():view==='settings'?settingsHtml():weekHtml(ready);
+    :view==='detail'?detailHtml(ready):view==='zones'?zonesHtml():view==='settings'?settingsHtml():view==='guide'?guideHtml():weekHtml(ready);
   if(setH(m,html)){m.className=nextAnim?'in-'+nextAnim:'';nextAnim=null;bind()}
   let nc='';try{nc=Android.nextCheck()}catch(e){}
   $('upd').textContent=(D.updated?'Actualizado '+D.updated:'')+(nc?' · próxima revisión '+nc:'');
@@ -611,6 +628,10 @@ function render(){
 // Tarjetas de arriba: actualización de la app, permiso de accesibilidad, zonas sin configurar, Huawei Health.
 function setupHtml(){
   let h='';
+  const zonesCard=`<div class="setup"><h2>Configura tus zonas de ritmo</h2>
+    <p>Así cada paso llega al reloj con el ritmo correcto. Toma un minuto.</p><button class="go" id="zonesSetup" onclick="openZonesView()">Configurar mis zonas</button></div>`;
+  const noZones=!(CFG&&CFG.zones&&CFG.zones.length);
+  if(WEB)return (st.intervals?'':ivCardHtml())+(noZones?zonesCard:'');
   const u=UPD;
   if(u&&u.newer)h+=`<div class="setup upd-card"><h2>Nueva versión ${esc(u.latest)}</h2>
     ${u.notes?`<p>${esc(u.notes).replace(/\n/g,'<br>')}</p>`:''}
@@ -624,8 +645,7 @@ function setupHtml(){
     <p>Es el permiso de <b>accesibilidad</b>. Con él Strider toca Huawei Health por ti, solo cuando le das “Pasar al reloj”. En la lista toca <b>Strider</b> y actívalo.</p>
     <button class="go" onclick="Android.openA11y()">Abrir accesibilidad</button>
     <p style="margin:12px 0 0">¿Sale “Configuración restringida”? <a href="#" onclick="Android.openAppInfo();return false" style="color:var(--deep)">Info de la app</a> → ⋮ (arriba a la derecha) → <b>Permitir configuración restringida</b> y vuelve a intentar.<br>¿Ya estaba activado y sigue diciendo “Falta permiso”? Apágalo y préndelo otra vez.</p></div>`;
-  if(!(CFG&&CFG.zones&&CFG.zones.length))h+=`<div class="setup"><h2>Configura tus zonas de ritmo</h2>
-    <p>Así cada paso llega al reloj con el ritmo correcto. Toma un minuto.</p><button class="go" id="zonesSetup">Configurar mis zonas</button></div>`;
+  if(noZones)h+=zonesCard;
   if(st.lang&&!/^es/i.test(st.lang))h+=`<div class="setup"><h2>Pon el teléfono en español</h2><p>Strider lee los botones de Huawei Health en español. Con el teléfono en otro idioma (${esc(st.lang)}) no los encuentra.</p></div>`;
   return h;
 }
@@ -646,8 +666,36 @@ function askProfile(then){
 // ---------------------------------------------------------------- ajustes
 let SET={};
 function loadSettings(){try{SET=JSON.parse(Android.settings())}catch(e){SET={}}const r=$('refresh');if(r&&!r.classList.contains('busy'))$('refl').textContent=tpLabel()}
+// Secciones de Ajustes que comparten la app y la web.
+const profileSec=()=>`<div class="setup"><h2>Qué entrenas</h2>
+    <label class="tog"><input type="radio" name="profile" value="run" ${SET.profile==='run'?'checked':''}><span><b>Solo correr</b><small>No se muestran natación ni bici.</small></span></label>
+    <label class="tog"><input type="radio" name="profile" value="tri" ${SET.profile!=='run'?'checked':''}><span><b>Triatlón</b><small>Natación y bici se ven como guía; al reloj solo pasan carreras y caminatas (Huawei no acepta rutinas de nado ni bici).</small></span></label></div>`;
+const zonesSec=()=>`<div class="setup"><h2>Ritmos</h2><p>${CFG&&CFG.zones.length?CFG.zones.length+' zonas: '+CFG.zones.map(z=>esc(z.k)).join(', '):'Sin zonas todavía.'}</p>
+    <button class="go alt" id="zonesBtn2">Mis zonas</button></div>`;
 function settingsHtml(){
   loadSettings();
+  if(WEB){
+    const iv=SET.intervals;
+    return `<button class="back" id="back">${I.back} Semana</button>
+  <div class="zhead"><small>Strider web</small><h2>Ajustes</h2></div>
+  <div class="setup"><h2>Intervals.icu</h2>
+    <p>${iv?'Conectado'+(iv.athlete?' como <b>'+esc(iv.athlete)+'</b>':'')+(iv.kind==='key'?' con tu clave de API':'')+'. Strider manda ahí tus carreras e Intervals las pasa a Huawei Health.':'Aún no conectas Intervals. Sin eso Strider no puede mandar tus carreras.'}</p>
+    ${iv?'<button class="zlink" id="ivOut" onclick="ivDisconnect()">Desconectar Intervals</button>':'<button class="go" onclick="goBack()">Conectar</button>'}</div>
+  ${profileSec()}
+  <div class="setup"><h2>TrainingPeaks</h2>
+    <p>Para traer tu semana abre TrainingPeaks en Safari y toca el marcador <b>Strider</b>. ${SET.tp?'Tu semana está guardada en este navegador.':''}</p>
+    <button class="go alt" id="tpNow">Abrir TrainingPeaks</button>
+    ${SET.tp?'<button class="zlink" id="tpOut">Olvidar semana</button>':''}</div>
+  ${zonesSec()}
+  <div class="setup"><h2>Ayuda</h2>
+    <button class="go alt" onclick="openGuide()">Guía para empezar</button>
+    <button class="go alt" id="tourBtn" style="margin-top:10px">Ver el tutorial</button>
+    <button class="zlink" id="repoBtn">Código e instrucciones en GitHub</button></div>
+  <div class="setup"><h2>Requisitos</h2>
+    <p>• Cuenta gratis de Intervals.icu conectada con HUAWEI Health ("Upload planned workouts" activado).<br>
+    • Huawei Health con tu reloj Huawei vinculado.<br>• Tu sesión de TrainingPeaks en este navegador y el marcador Strider.<br>• Para nadar y bici Huawei no acepta rutinas: Strider te las muestra como guía.</p></div>
+  <div style="height:130px"></div>`;
+  }
   const hours=[];for(let x=5;x<=23;x++)for(const mm of ['00','30'])hours.push(String(x).padStart(2,'0')+':'+mm);
   const at=SET.checkAt||'21:00';
   let nc='';try{nc=Android.nextCheck()}catch(e){}
@@ -661,15 +709,12 @@ function settingsHtml(){
     <label class="tog"><input type="radio" name="auto" value="notify" ${SET.auto!=='auto'?'checked':''}><span><b>Avisarme</b><small>Te llega una notificación con el botón “Pasar al reloj”.</small></span></label>
     <label class="tog"><input type="radio" name="auto" value="auto" ${SET.auto==='auto'?'checked':''}><span><b>Pasarlos solo</b><small>La próxima vez que desbloquees el teléfono, Strider avisa, espera 10 segundos (puedes cancelar) y los pasa al reloj.</small></span></label>
     ${nc?`<p class="note" style="text-align:left">Próxima revisión: ${esc(nc)}</p>`:''}</div>
-  <div class="setup"><h2>Qué entrenas</h2>
-    <label class="tog"><input type="radio" name="profile" value="run" ${SET.profile==='run'?'checked':''}><span><b>Solo correr</b><small>No se muestran natación ni bici.</small></span></label>
-    <label class="tog"><input type="radio" name="profile" value="tri" ${SET.profile!=='run'?'checked':''}><span><b>Triatlón</b><small>Natación y bici se ven como guía; al reloj solo pasan carreras y caminatas (Huawei no acepta rutinas de nado ni bici).</small></span></label></div>
+  ${profileSec()}
   <div class="setup"><h2>TrainingPeaks</h2>
     <p>${SET.tp?'Tu sesión está guardada en el teléfono. Strider no guarda tu contraseña.':'Aún no has iniciado sesión. Toca el botón y entra con tu cuenta (solo la primera vez).'}</p>
     <button class="go alt" id="tpNow">${SET.tp?'Revisar ahora':'Iniciar sesión'}</button>
     ${SET.tp?`<button class="zlink" id="tpOut">Cerrar sesión de TrainingPeaks</button>`:''}</div>
-  <div class="setup"><h2>Ritmos</h2><p>${CFG&&CFG.zones.length?CFG.zones.length+' zonas: '+CFG.zones.map(z=>esc(z.k)).join(', '):'Sin zonas todavía.'}</p>
-    <button class="go alt" id="zonesBtn2">Mis zonas</button></div>
+  ${zonesSec()}
   <div class="setup"><h2>App</h2>
     <p>Versión ${esc(SET.version||'?')}. ${u.newer?'Hay una nueva: '+esc(u.latest)+'.':u.checked?'Es la más reciente.':''}${u.status?'<br>'+esc(u.status):''}</p>
     ${u.newer?`<button class="go" id="updGo2">Descargar ${esc(u.latest)}</button>`:''}<button class="go alt" id="updCheck" ${u.newer?'style="margin-top:10px"':''}>Buscar actualización</button>
@@ -686,7 +731,7 @@ function bindSettings(){
   document.querySelectorAll('input[name=auto]').forEach(r=>r.onchange=()=>Android.setSetting('auto',r.value));
   document.querySelectorAll('input[name=profile]').forEach(r=>r.onchange=()=>{Android.setSetting('profile',r.value);loadSettings();build()});
   on('tpNow',()=>{view='week';$('main')._h=null;render();scrollTo(0,0);tpStatus('Conectando con TrainingPeaks…');Android.refresh()});
-  on('tpOut',()=>{if(confirm('¿Cerrar la sesión de TrainingPeaks en este teléfono?')){Android.tpLogout();setTimeout(()=>{loadSettings();$('main')._h=null;render()},700)}});
+  on('tpOut',()=>{if(confirm(WEB?'¿Olvidar la semana guardada en este navegador?':'¿Cerrar la sesión de TrainingPeaks en este teléfono?')){Android.tpLogout();setTimeout(()=>{loadSettings();$('main')._h=null;render()},700)}});
   on('updCheck',()=>{UPD={...(UPD||{}),status:'Buscando…'};$('main')._h=null;render();Android.updateCheck(true);setTimeout(pollUpdate,800)});
   on('tourBtn',startTour);
   on('repoBtn',()=>Android.openUrl('https://github.com/cxrlind7/strider'));
@@ -751,13 +796,15 @@ function weekHtml(ready){
   h+='</div>';
   // acciones de la semana
   const wp=weekPending(),rm=removedIn(ws);
-  if(!job.running&&(st.a11y||TOUR.demo)){
+  if(!job.running&&(WEB||st.a11y||TOUR.demo)){
     if(wp.length){
       const nch=wp.filter(x=>x.changed).length;
-      h+=`<button class="go" style="margin-top:16px;--i:12" id="gow" ${ready?'':'disabled'}>${I.watch} ${wp.length===1?'Pasar 1 carrera':'Pasar '+wp.length+' carreras'} al reloj</button>
+      h+=WEB?`<button class="go" style="margin-top:16px;--i:12" id="gow" ${ready?'':'disabled'}>${I.watch} Mandar ${wp.length===1?'1 carrera':wp.length+' carreras'} a Intervals</button>
+        <div class="note" style="--i:13">${nch?nch+(nch===1?' cambió':' cambiaron')+' (coach o tus zonas) · ':''}Intervals pasa sola a Huawei Health tu próxima carrera${rm.length?'; lo que el coach quitó se borra':''}.</div>`
+      :`<button class="go" style="margin-top:16px;--i:12" id="gow" ${ready?'':'disabled'}>${I.watch} ${wp.length===1?'Pasar 1 carrera':'Pasar '+wp.length+' carreras'} al reloj</button>
         <div class="note" style="--i:13">${nch?nch+(nch===1?' cambió':' cambiaron')+' (coach o tus zonas) · ':''}Al final se borran las rutinas de días pasados${rm.length?' y las que el coach quitó':''} (~${wp.length*3} min).</div>`;
     }else if(rm.length){
-      h+=`<button class="go alt" style="margin-top:16px" id="clean" ${ready?'':'disabled'}>${I.clean} Quitar del reloj ${rm.length===1?'1 carrera':rm.length+' carreras'} que el coach quitó</button>`;
+      h+=`<button class="go alt" style="margin-top:16px" id="clean" ${ready?'':'disabled'}>${I.clean} Quitar ${WEB?'de Intervals':'del reloj'} ${rm.length===1?'1 carrera':rm.length+' carreras'} que el coach quitó</button>`;
     }
   }
   h+=`<button class="go alt" style="margin-top:16px" id="zonesBtn">${I.gauge} Mis zonas de ritmo</button>`;
@@ -945,7 +992,7 @@ function bind(){
   on('clean',cleanWeek);
   const w=items.filter(x=>x.day===selDay)[selIdx];
   on('go',()=>send(w));
-  const openZones=()=>{zopen=null;ZD=null;view='zones';nextAnim='detail';render();scrollTo(0,0)};
+  const openZones=openZonesView;
   on('zonesBtn',openZones);on('zonesBtn2',openZones);on('zonesSetup',openZones);
   document.querySelectorAll('.zrow').forEach(r=>r.onclick=()=>{zopen=zopen===r.dataset.zone?null:r.dataset.zone;$('main')._h=null;render()});
   // + y −: un toque = 1 (s o %), dejar presionado repite cada vez más rápido; al soltar se guarda.
@@ -965,8 +1012,10 @@ function bind(){
   on('zblank',()=>{ZD.zones=[];zoneAdd()});
   const ex=$('zexact');if(ex)ex.onchange=()=>{ZD.exact=ex.checked;commitZones()};
   bindSettings();
+  if(view==='guide')StriderGuide.bind($('main'));
 }
-window.goBack=()=>{if(TOUR.on){endTour();return true}if(view==='week')return false;view='week';nextAnim='back';render();return true};
+window.openZonesView=()=>{zopen=null;ZD=null;view='zones';nextAnim='detail';render();scrollTo(0,0)};
+window.goBack=()=>{if(TOUR.on){endTour();return true}if(view==='week')return false;if(view==='guide'&&guideThen){guideThen=false;view='week';nextAnim='back';render();setTimeout(afterWelcome,300);return true}view='week';nextAnim='back';render();return true};
 
 function card(w,ready){
   let body='';
@@ -988,7 +1037,13 @@ function card(w,ready){
       :`<div class="warn">${ic('watch',17)} ${esc(wt.name)} desconectado: la rutina se guarda en Huawei Health, pero llegará al reloj hasta que se conecte.</div>`;
   }
   if(w.sport==='swim'&&dv.perm){const bd=band();if(bd)actions+=bd.on?`<div class="okline">${ic('band',17)} ${esc(bd.name)} conectada: inicia “Natación en piscina” en la banda.</div>`:`<div class="warn">${ic('band',17)} ${esc(bd.name)} desconectada.</div>`}
-  if(w.sendable&&w.day>=D.today){
+  if(w.sendable&&w.day>=D.today&&WEB){
+    const dis=!ready||job.running?'disabled':'';
+    if(w.changed)actions+=`<div class="warn" style="background:rgba(227,178,60,.14);color:#efc964">${ic('sync',17)} ${w.paceChanged?'Cambiaste tus zonas de ritmo después de mandarlo':'El coach cambió este entreno después de mandarlo'} (${esc(w.sent)}).</div><button class="go" id="go" ${dis}>${I.watch} Mandar la versión nueva</button>`;
+    else if(w.sent)actions+=`<div class="done">${I.check} Ya está en Intervals · ${esc(w.sent)}</div><button class="go alt" id="go" ${dis}>${I.retry} Volver a mandar</button>`;
+    else actions+=`<button class="go" id="go" ${dis}>${I.watch} Mandar a Intervals</button>`;
+    actions+=`<div class="note">Intervals la pasa sola a Huawei Health cuando es tu próxima carrera. Ese día abre Huawei Health, entra a la rutina y toca el ícono del reloj para pasarla.</div>`;
+  }else if(w.sendable&&w.day>=D.today){
     const dis=!ready||job.running?'disabled':'';
     if(w.changed)actions+=`<div class="warn" style="background:rgba(227,178,60,.14);color:#efc964">${ic('sync',17)} ${w.paceChanged?'Cambiaste tus zonas de ritmo después de pasarlo':'El coach cambió este entreno después de pasarlo'} (${esc(w.sent)}).</div><button class="go" id="go" ${dis}>${I.watch} Pasar la versión nueva</button>`;
     else if(w.sent)actions+=`<div class="done">${I.check} Ya está en el reloj · ${esc(w.sent)}</div><button class="go alt" id="go" ${dis}>${I.retry} Volver a pasar</button>`;
@@ -1015,15 +1070,15 @@ function stepRow(s,sport){
 // Se muestra la primera vez y desde Ajustes. Si aún no hay entrenos, enseña una semana de ejemplo (no se pasa nada al reloj).
 const TOUR={on:false,demo:false,i:0,savedPL:null};
 const TOUR_STEPS=[
-  {t:'¡Hola! Soy Strider',x:'Paso los entrenos que tu coach te carga en TrainingPeaks a tu reloj Huawei, con <b>tus</b> ritmos por zona. Te enseño cómo en un minuto.'},
-  {sel:'#refresh',t:'1. Conecta TrainingPeaks',x:'Toca <b>Iniciar sesión en TrainingPeaks</b>. La primera vez se abre TrainingPeaks dentro de la app para que inicies sesión. Después el botón dice <b>Actualizar</b> y Strider revisa solo cada día, a la hora que elijas.'},
+  {t:'¡Hola! Soy Strider',x:WEB?'Mando los entrenos que tu coach te carga en TrainingPeaks a tu reloj Huawei, con <b>tus</b> ritmos por zona (a través de Intervals.icu). Te enseño cómo en un minuto.':'Paso los entrenos que tu coach te carga en TrainingPeaks a tu reloj Huawei, con <b>tus</b> ritmos por zona. Te enseño cómo en un minuto.'},
+  {sel:'#refresh',t:WEB?'1. Trae tu semana':'1. Conecta TrainingPeaks',x:WEB?'Abre <b>TrainingPeaks</b> en Safari y toca el marcador <b>Strider</b>: se abre Strider con tu semana. Este botón te lleva a TrainingPeaks. Repítelo cuando el coach cambie algo.':'Toca <b>Iniciar sesión en TrainingPeaks</b>. La primera vez se abre TrainingPeaks dentro de la app para que inicies sesión. Después el botón dice <b>Actualizar</b> y Strider revisa solo cada día, a la hora que elijas.'},
   {sel:'.ent.m.hero',t:'2. Lo que toca',x:'Hoy o tu próximo entreno. Tócalo para ver cada paso con su zona y su ritmo, tal como llegará al reloj.'},
   {sel:()=>document.querySelector('.mgrid .ent.m:not(.past) .pill')?.closest('.ent')||document.querySelector('.mgrid .ent.m:not(.past)')||document.querySelector('.mgrid .ent.m'),t:'3. Tu semana',x:'Cada día con sus entrenos. Las etiquetas te dicen el estado: <b>Por pasar</b>, <b>En el reloj</b> o <b>Cambió</b> (el coach lo editó o cambiaste tus zonas).',xtri:' Natación y bici salen como guía: Huawei no deja pasarlas al reloj.'},
-  {sel:()=>$('gow')||$('go')||document.querySelector('.setup .go'),t:'4. Pasar al reloj',x:'Un botón para toda la semana (aparece cuando activas el permiso de Strider). Strider abre Huawei Health y arma cada rutina solo (unos 3 min por entreno). No toques el teléfono mientras. Al final borra las rutinas de días pasados.'},
+  {sel:()=>$('gow')||$('go')||document.querySelector('.setup .go'),t:WEB?'4. Mandar a Intervals':'4. Pasar al reloj',x:WEB?'Un botón para toda la semana (aparece cuando conectas Intervals). Intervals pasa sola a Huawei Health tu próxima carrera; ese día abre Huawei Health y toca el ícono del reloj.':'Un botón para toda la semana (aparece cuando activas el permiso de Strider). Strider abre Huawei Health y arma cada rutina solo (unos 3 min por entreno). No toques el teléfono mientras. Al final borra las rutinas de días pasados.'},
   {sel:'#zonesBtn',t:'5. Mis zonas',x:'Aquí pones tus zonas: nombre como lo escribe tu coach (Z2, AEL, Fondo…), ritmo rápido–lento, otros nombres y el % del umbral. Todo se puede cambiar.'},
-  {sel:'#setBtn',t:'6. Ajustes',x:'La hora de la revisión diaria, si quieres que pase los cambios solo, tu sesión de TrainingPeaks, actualizaciones de la app y este tutorial.'},
-  {sel:'.chip',t:'7. Todo en verde',x:'Si dice <b>Listo</b>, está todo. Si dice <b>Falta permiso</b>, activa la accesibilidad de Strider (te sale la tarjeta para hacerlo).'},
-  {t:'¡Listo para correr!',x:'Revisa <b>Mis zonas</b> (vienen las del coach; ajústalas a tus ritmos), activa el permiso si falta y toca <b>Pasar al reloj</b>. Puedes volver a ver esto en Ajustes.',xnotp:' Antes, toca <b>Iniciar sesión en TrainingPeaks</b>.'},
+  {sel:'#setBtn',t:'6. Ajustes',x:WEB?'Tu conexión con Intervals, qué entrenas, tus zonas, la guía para empezar y este tutorial.':'La hora de la revisión diaria, si quieres que pase los cambios solo, tu sesión de TrainingPeaks, actualizaciones de la app y este tutorial.'},
+  {sel:'.chip',t:'7. Todo en verde',x:WEB?'Si dice <b>Listo</b>, está todo. Si dice <b>Falta Intervals</b>, conéctalo con la tarjeta de arriba.':'Si dice <b>Listo</b>, está todo. Si dice <b>Falta permiso</b>, activa la accesibilidad de Strider (te sale la tarjeta para hacerlo).'},
+  {t:'¡Listo para correr!',x:WEB?'Revisa <b>Mis zonas</b> (vienen las del coach; ajústalas a tus ritmos), conecta Intervals y toca <b>Mandar a Intervals</b>. Puedes volver a ver esto en Ajustes.':'Revisa <b>Mis zonas</b> (vienen las del coach; ajústalas a tus ritmos), activa el permiso si falta y toca <b>Pasar al reloj</b>. Puedes volver a ver esto en Ajustes.',xnotp:' Antes, toca <b>Iniciar sesión en TrainingPeaks</b>.'},
 ];
 function demoWorkouts(){
   const ws=mondayOf(D.today),day=n=>addDays(ws,n),td=Math.round((new Date(D.today+'T12:00')-new Date(ws+'T12:00'))/864e5);
@@ -1137,7 +1192,7 @@ function pollJob(){job=JSON.parse(Android.job());if(job.running)setTimeout(pollJ
 function loadData(){D=JSON.parse(Android.data());if(D.demo)D.today=addDays(mondayOf(D.today),1);build();render()}
 function loadStatus(){const s=JSON.parse(Android.status());if(JSON.stringify(s)!==JSON.stringify(st)){st=s;render()}}
 // Sin sesión el botón invita a entrar; ya con sesión, a actualizar.
-const tpLabel=()=>SET.tp?'Actualizar desde TrainingPeaks':'Iniciar sesión en TrainingPeaks';
+const tpLabel=()=>WEB?'Traer semana de TrainingPeaks':SET.tp?'Actualizar desde TrainingPeaks':'Iniciar sesión en TrainingPeaks';
 window.tpStatus=msg=>{$('refl').textContent=msg||tpLabel();$('refresh').classList.toggle('busy',!!msg&&msg.endsWith('…'))};
 window.onTpData=()=>{loadSettings();if(WL.pending||!$('welcome').hidden){WL.pending=false;hideWelcome();setTimeout(afterWelcome,400)}tpStatus('Actualizado');setTimeout(()=>tpStatus(''),2500);loadData()};
 window.onResumeApp=()=>{loadStatus();loadDevices();loadData();pollJob()};
@@ -1159,8 +1214,37 @@ function afterWelcome(){
   if(!SET.profile)askProfile(()=>{if(!ls('tourDone','0'))startTour()});
   else if(!ls('tourDone','0'))startTour();
 }
-$('wlLogin').onclick=()=>{WL.pending=true;tpStatus('Conectando con TrainingPeaks…');Android.refresh()};
+$('wlLogin').onclick=WEB?()=>{hideWelcome();openGuide(true)}:()=>{WL.pending=true;tpStatus('Conectando con TrainingPeaks…');Android.refresh()};
+// ---------------------------------------------------------------- versión web: guía, conectar Intervals
+let guideThen=false;
+window.openGuide=(first)=>{guideThen=!!first;view='guide';nextAnim='detail';$('main')._h=null;render();scrollTo(0,0)};
+function guideHtml(){
+  return `<button class="back" id="back">${I.back} ${guideThen?'Empezar':'Semana'}</button>
+  <div class="zhead"><small>Strider en iPhone</small><h2>Cómo empezar</h2></div>${StriderGuide.html()}<div style="height:130px"></div>`;
+}
+function ivCardHtml(){
+  const btn=StriderIntervals.CLIENT_ID;
+  return `<div class="setup"><h2>Conecta Intervals.icu</h2>
+    <p>Strider manda tus carreras a Intervals y Intervals las pasa solas a Huawei Health. Necesitas tu cuenta gratis de Intervals conectada con HUAWEI Health.</p>
+    ${btn?'<button class="go" id="ivConnect" onclick="Android.intervalsConnect()">Conectar con Intervals</button>':''}
+    <button class="zlink" onclick="openGuide()">Ver la guía paso a paso</button>
+    <details class="ivadv"><summary id="ivAdv">${btn?'Opciones avanzadas: pegar tu clave de API':'Conectar con tu clave de API'}</summary>
+      <p>En Intervals: Settings → Developer Settings → API Key. Cópiala y pégala aquí.</p>
+      <label class="fld"><small>Clave de API</small><input id="ivKey" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <button class="go alt" id="ivKeySave" style="margin-top:10px" onclick="ivSaveKey()">Guardar clave</button></details></div>`;
+}
+window.ivSaveKey=()=>{const v=($('ivKey')||{}).value||'';if(!v.trim()){alert('Pega tu clave de API de Intervals.');return}Android.intervalsKey(v);loadSettings();loadStatus();$('setup')._h=null;render()};
+window.ivDisconnect=()=>{if(confirm('¿Desconectar Intervals en este navegador?')){Android.intervalsDisconnect();loadSettings();loadStatus();$('main')._h=null;render()}};
+window.onIntervals=()=>{loadSettings();loadStatus();$('setup')._h=null;render()};
 $('wlSkip').onclick=()=>{hideWelcome();afterWelcome()};
+if(WEB){
+  const w=$('welcome');
+  w.querySelector('.wl-list').innerHTML=`<li><b>1</b><span>Agrega el marcador «Strider» en Safari: trae tu semana de TrainingPeaks.</span></li>
+    <li><b>2</b><span>Revisa tus ritmos: ya vienen las zonas del coach (AER a PAE). Ajústalas a tu nivel.</span></li>
+    <li><b>3</b><span>Conecta Intervals.icu: pasa tus carreras a Huawei Health y de ahí a tu reloj.</span></li>`;
+  $('wlLogin').textContent='Ver cómo empezar';
+  w.querySelector('.wl-note').textContent='Strider no guarda contraseñas: lee TrainingPeaks con la sesión de tu navegador.';
+}
 loadSettings();build();render();
 setTimeout(()=>{
   if(!SET.tp&&!WL.done)showWelcome();
