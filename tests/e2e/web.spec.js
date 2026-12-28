@@ -160,3 +160,23 @@ test('sin Intervals conectado, el botón de mandar explica qué falta y lleva a 
   await go.click();
   await expect(page.locator('#ivConnect')).toBeInViewport();   // la app ya está aprobada: botón de conectar, sin clave
 });
+
+test('después de mandar: los dos recordatorios abren un archivo de Calendario (y también están en Ajustes)', async ({ page }) => {
+  await skipIntro(page);
+  await connected(page);
+  await fakeIntervals(page);
+  await page.addInitScript(() => { window.__ics = []; URL.createObjectURL = b => { b.text().then(t => window.__ics.push(t)); return '#'; }; });
+  await openWithWeek(page);
+  await page.locator('#gow').click();
+  const card = page.locator('.jobc');
+  await expect(card).toContainText('Avisarme en días de carrera', { timeout: 8000 });
+  await card.getByText('Avisarme en días de carrera').click();
+  await card.getByText('Recordarme cada domingo').click();
+  await expect.poll(() => page.evaluate(() => window.__ics.length)).toBe(2);
+  const [runs, week] = await page.evaluate(() => window.__ics);
+  expect(runs.match(/DTSTART:\d{8}T060000/g)).toHaveLength(2);
+  expect(week).toContain('RRULE:FREQ=WEEKLY;BYDAY=SU');
+  await page.locator('#setBtn').click();
+  await expect(page.locator('#main')).toContainText('Recordatorios');
+  await expect(page.locator('#main')).toContainText('Recordarme cada domingo');
+});

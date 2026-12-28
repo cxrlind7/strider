@@ -516,6 +516,7 @@ const ORDER=['run','bike','swim','walk','other'];
 const SPORT={run:'Correr',bike:'Bici',swim:'Natación',walk:'Caminata',other:'Otro'};
 // Íconos de línea gratuitos: Tabler Icons (MIT) y Lucide (ISC)
 const PATHS={
+  bell:'<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',
   run:'<circle cx="13" cy="4" r="1"/><path d="M4 17l5 1l.75 -1.5M15 21v-4l-4 -3l1 -6M7 12V9l5 -1l3 3l3 1"/>',
   bike:'<circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M12 19v-4l-3 -3l5 -4l2 3h3"/><circle cx="17" cy="5" r="1"/>',
   swim:'<circle cx="16" cy="9" r="1"/><path d="M6 11l4 -2l3.5 3l-1.5 2"/><path d="M3 16.75a2.4 2.4 0 0 0 1 .25a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 1 -.25"/>',
@@ -689,6 +690,8 @@ function settingsHtml(){
     <button class="go alt" id="tpNow">Abrir TrainingPeaks</button>
     ${SET.tp?'<button class="zlink" id="tpOut">Olvidar semana</button>':''}</div>
   ${zonesSec()}
+  <div class="setup"><h2>Recordatorios</h2>
+    <p>Tu iPhone te avisa desde Calendario: el domingo para traer tu semana y el día de cada carrera para pasarla al reloj.</p>${remHtml()}</div>
   <div class="setup"><h2>Ayuda</h2>
     <button class="go alt" onclick="openGuide()">Guía para empezar</button>
     <button class="go alt" id="tourBtn" style="margin-top:10px">Ver el tutorial</button>
@@ -976,6 +979,7 @@ function renderJob(){
     <div class="bar ${job.running?'run':''}"><div style="width:${job.progress||3}%"></div></div>
     <div class="state ${mode==='ok'?'ok':mode==='bad'?'bad':''}">${mode==='ok'?`<span class="okmark">${I.check}</span>`:''}<span class="st">${esc(job.step)}</span></div>
     <details class="log"><summary>Detalles</summary><pre>${esc((job.log||[]).join('\n'))}</pre></details>
+    ${WEB&&mode==='ok'&&/^Listo: está en Intervals/.test(job.step||'')?`<div style="margin-top:12px">${remHtml()}</div>`:''}
     ${mode==='bad'&&lastAction?`<button class="go" id="retry" style="margin-top:12px">${I.retry} Reintentar</button>`:''}
     ${mode==='bad'&&job.report?`<button class="go alt" id="report" style="margin-top:10px">${I.share} Enviar reporte del error</button>`:''}</div>`);
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
@@ -1226,6 +1230,12 @@ function guideHtml(){
   return `<button class="back" id="back">${I.back} ${guideThen?'Empezar':'Semana'}</button>
   <div class="zhead"><small>Strider en iPhone</small><h2>Cómo empezar</h2></div>${StriderGuide.html()}<div style="height:130px"></div>`;
 }
+// Recordatorios (web): archivos de Calendario que arma web.js; en iPhone se agregan con «Agregar todo».
+function remHtml(){
+  return `<button class="go alt" onclick="addRem('week')">${ic('bell',18)} Recordarme cada domingo</button>
+    <button class="go alt" style="margin-top:10px" onclick="addRem('runs')">${ic('watch',18)} Avisarme en días de carrera</button>`;
+}
+window.addRem=k=>{const m=Android.addReminder(k);if(m)alert(m)};
 function ivCardHtml(){
   const btn=StriderIntervals.OAUTH_ON;
   return `<div class="setup"><h2>Conecta Intervals.icu</h2>

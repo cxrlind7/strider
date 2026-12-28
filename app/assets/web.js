@@ -10,6 +10,14 @@
   const localDay = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const stamp = d => pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
 
+  // Recordatorios como archivo de calendario (.ics): el iPhone los agrega a Calendario y avisa solo, sin servidor.
+  const icsEvent = (uid, day, hhmm, title, text, rrule) => ['BEGIN:VEVENT', 'UID:' + uid + '@cxrlind7.github.io',
+    'DTSTAMP:' + day.replace(/-/g, '') + 'T000000', 'DTSTART:' + day.replace(/-/g, '') + 'T' + hhmm + '00',
+    'DURATION:PT15M', ...(rrule ? ['RRULE:' + rrule] : []), 'SUMMARY:' + title, 'DESCRIPTION:' + text,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + title, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'];
+  const ics = events => events.length ? ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Strider//ES', ...events.flat(), 'END:VCALENDAR', ''].join('\r\n') : '';
+  const addDay = (day, n) => { const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() + n); return localDay(d); };
+
   /** deps: storage, intervals, location, history, today(), plan (plan.js), tp (tp-fetch.js), notify(js) */
   function create(deps) {
     const S = deps.storage, IV = deps.intervals, P = deps.plan;
@@ -106,6 +114,23 @@
         return '';
       },
       job: () => JSON.stringify(job),
+      /** 'week': cada domingo 7 pm, traer la semana. 'runs': 6 am de cada carrera ya mandada (de hoy en adelante). */
+      reminderIcs: kind => {
+        if (kind === 'week') {
+          const t = today(), sun = addDay(t, (7 - new Date(t + 'T12:00:00').getDay()) % 7 || 7);
+          return ics([icsEvent('strider-semana', sun, '1900', 'Trae tu semana a Strider',
+            'Abre TrainingPeaks en Safari, toca el marcador Strider y luego Mandar a Intervals.', 'FREQ=WEEKLY;BYDAY=SU')]);
+        }
+        const sent = get('sent', {}), ws = get('workouts', []);
+        return ics(Object.keys(sent).filter(d => d >= today() && P.sentOf(ws, d)).sort().map(d => icsEvent('strider-carrera-' + d, d, '0600',
+          'Pasa tu carrera al reloj', 'Salud de HUAWEI: Ejercicio, Todas las rutinas, Personalizar, abre la rutina de Intervals y toca el reloj.')));
+      },
+      /** Abre el recordatorio en Calendario (en iPhone sale «Agregar todo»). */
+      addReminder: kind => {
+        const t = A.reminderIcs(kind);
+        if (t && root.Blob && root.URL) root.location.href = URL.createObjectURL(new Blob([t], { type: 'text/calendar' }));
+        return t ? '' : 'Aún no hay carreras mandadas.';
+      },
       refresh: () => { deps.location.href = TP; },
       tpLogout: () => { ['workouts', 'updated', 'sent', 'sentsig'].forEach(k => set(k, null)); },
       shareReport: () => {
