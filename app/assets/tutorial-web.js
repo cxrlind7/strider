@@ -29,7 +29,7 @@
         'De regreso, revisa que esté palomeado <b>Cargar entrenamientos planificados</b> y que no haya avisos rojos.',
       ], imgs: ['07-huawei', '08-huawei-entrar', '09-huawei-listo'] },
     { id: 'conectar', t: 'Conecta Strider con Intervals',
-      x: 'En Strider toca <b>Conectar con Intervals</b> → en Intervals toca <b>Autorizar</b>. Regresas solo y arriba dice <b>Listo</b>.',
+      x: 'En Strider toca <b>Conectar con Intervals</b> → en Intervals toca <b>Aceptar</b>. Regresas solo y arriba dice <b>Listo</b>.',
       imgs: ['10-conectar', '11-listo'] },
     { id: 'semana', t: 'Cada semana: trae tu plan y mándalo',
       list: [

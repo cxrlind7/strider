@@ -1232,12 +1232,12 @@ function ivCardHtml(){
     <p>Strider manda tus carreras a Intervals y Intervals las pasa solas a Huawei Health. Necesitas tu cuenta gratis de Intervals conectada con HUAWEI Health.</p>
     ${btn?'<button class="go" id="ivConnect" onclick="Android.intervalsConnect()">Conectar con Intervals</button>':''}
     <button class="zlink" onclick="openGuide()">Ver la guía paso a paso</button>
-    <details class="ivadv"><summary id="ivAdv">${btn?'Opciones avanzadas: pegar tu clave de API':'Conectar con tu clave de API'}</summary>
+    ${btn?'':`<details class="ivadv"><summary id="ivAdv">Conectar con tu clave de API</summary>
       <p>En Intervals: Settings → Developer Settings → API Key. Cópiala y pégala aquí.</p>
       <label class="fld"><small>Clave de API</small><input id="ivKey" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-      <button class="go alt" id="ivKeySave" style="margin-top:10px" onclick="ivSaveKey()">Guardar clave</button></details></div>`;
+      <button class="go alt" id="ivKeySave" style="margin-top:10px" onclick="ivSaveKey()">Guardar clave</button></details>`}</div>`;
 }
-// Sin Intervals: lleva a la tarjeta de conectar (abre lo de la clave si aún no hay botón de conexión).
+// Sin Intervals: lleva a la tarjeta de conectar (la clave de API solo existe si se apaga OAUTH_ON).
 window.ivFocus=()=>{view='week';render();const d=document.querySelector('.ivadv');if(d&&!StriderIntervals.OAUTH_ON)d.open=true;const c=document.querySelector('#setup .setup');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})};
 window.ivSaveKey=()=>{const v=($('ivKey')||{}).value||'';if(!v.trim()){alert('Pega tu clave de API de Intervals.');return}Android.intervalsKey(v);loadSettings();loadStatus();$('setup')._h=null;render()};
 window.ivDisconnect=()=>{if(confirm('¿Desconectar Intervals en este navegador?')){Android.intervalsDisconnect();loadSettings();loadStatus();$('main')._h=null;render()}};

@@ -26,7 +26,7 @@ const week = [
   await p.click('#wlLogin'); await shot('2-guia');
   await p.evaluate(() => { localStorage.setItem('tourDone', '1'); localStorage.setItem('strider:profile', '"run"'); });
   await p.goto('about:blank'); await p.goto(base + 'index.html#tp=' + await T.pack(week)); await p.waitForTimeout(2200); await shot('3-semana-conectar');
-  await p.click('#ivAdv'); await p.fill('#ivKey', 'demo'); await p.click('#ivKeySave'); await shot('4-semana-lista');
+  await p.evaluate(() => localStorage.setItem('strider:creds', JSON.stringify({ kind: 'oauth', token: 'demo', athlete: 'Ana' }))); await p.reload(); await shot('4-semana-lista');
   await p.click('.ent.m.hero'); await shot('5-detalle');
   await p.click('#go'); await p.waitForTimeout(1500); await shot('6-mandado');
   await p.click('#back'); await p.click('#setBtn'); await shot('7-ajustes');

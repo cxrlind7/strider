@@ -38,11 +38,9 @@ async function openWithWeek(page) {
   await page.goto('index.html#tp=' + await T.pack(week()));
   await expect(page.locator('.ent.m').first()).toBeVisible({ timeout: 8000 });
 }
-const connectKey = async page => {
-  await page.locator('#ivAdv').click();
-  await page.locator('#ivKey').fill('k123');
-  await page.locator('#ivKeySave').click();
-};
+// Ya conectado con el botón (la conexión real con Intervals se prueba en oauth.spec.js).
+const CREDS = JSON.stringify({ kind: 'oauth', token: 't123', athlete: 'Ana' });
+const connected = page => page.addInitScript(c => localStorage.setItem('strider:creds', c), CREDS);
 
 test('la primera vez: bienvenida web con la guía del iPhone, sin nada de Android', async ({ page }) => {
   await page.goto('index.html');
@@ -64,34 +62,35 @@ test('el marcador trae la semana: se ve, la dirección queda limpia y pide conec
   await expect(page.locator('.ent.m')).toHaveCount(3);              // el héroe (hoy) + 2 días
   await expect(page.locator('#st')).toHaveText('Falta Intervals');
   await expect(page.locator('#setup')).toContainText('Conecta Intervals.icu');
+  await expect(page.locator('#setup')).not.toContainText(/clave/i);   // la app está aprobada: solo el botón
   await expect(page.locator('#refl')).toHaveText('Traer semana de TrainingPeaks');
   await expect(page.locator('.sum')).toContainText('En Intervals');
   await expect(page.locator('.sum')).not.toContainText('En el reloj');
   await expect(page.locator('body')).not.toContainText(/accesibilidad|Bluetooth|Falta permiso/i, { useInnerText: true });
 });
 
-test('con la clave: Listo, y "Mandar semana" sube las carreras a Intervals', async ({ page }) => {
+test('conectado: Listo, y "Mandar semana" sube las carreras a Intervals', async ({ page }) => {
   await skipIntro(page);
+  await connected(page);
   const got = await fakeIntervals(page);
   await openWithWeek(page);
-  await connectKey(page);
   await expect(page.locator('#st')).toHaveText('Listo');
   await page.locator('#gow').click();
   await expect(page.locator('.jobc .state.ok')).toBeVisible({ timeout: 8000 });
   const up = got.find(g => g.url.includes('/events/bulk?upsert=true'));
   expect(up.method).toBe('POST');
-  expect(up.auth).toBe('Basic ' + Buffer.from('API_KEY:k123').toString('base64'));
+  expect(up.auth).toBe('Bearer t123');
   expect(up.body.map(e => e.external_id)).toEqual(['strider-' + dayIn(0), 'strider-' + dayIn(1)]);
   expect(up.body[1].description).toMatch(/^6x$/m);
   expect(up.body[1].description).not.toMatch(/intensity=rest/);
   await expect(page.locator('.pill.ok').first()).toContainText('En Intervals');
 });
 
-test('Intervals rechaza la clave: avisa "Vuelve a conectar Intervals" y regresa la tarjeta', async ({ page }) => {
+test('Intervals rechaza el permiso: avisa "Vuelve a conectar Intervals" y regresa la tarjeta', async ({ page }) => {
   await skipIntro(page);
+  await connected(page);
   await fakeIntervals(page, 401);
   await openWithWeek(page);
-  await connectKey(page);
   await page.locator('#gow').click();
   await expect(page.locator('.jobc .state.bad')).toContainText('Vuelve a conectar Intervals', { timeout: 8000 });
   await expect(page.locator('#setup')).toContainText('Conecta Intervals.icu', { timeout: 5000 });
@@ -114,8 +113,8 @@ test('el detalle de la próxima carrera dice que se pasa al reloj desde Huawei H
   await openWithWeek(page);
   await page.locator('.ent.m.hero').click();
   await expect(page.locator('#go')).toContainText('Conecta Intervals para mandarla');
-  await page.locator('#back').click();
-  await connectKey(page);
+  await page.evaluate(c => localStorage.setItem('strider:creds', c), CREDS);
+  await page.reload();
   await page.locator('.ent.m.hero').click();
   await expect(page.locator('#go')).toContainText('Mandar a Intervals');
   await expect(page.locator('#main')).toContainText('Huawei Health');
