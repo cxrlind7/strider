@@ -159,5 +159,5 @@ test('sin Intervals conectado, el botón de mandar explica qué falta y lleva a 
   await expect(go).toBeEnabled();
   await expect(go).toContainText('Conecta Intervals para mandar');
   await go.click();
-  await expect(page.locator('.ivadv')).toHaveAttribute('open', '');
+  await expect(page.locator('#ivConnect')).toBeInViewport();   // la app ya está aprobada: botón de conectar, sin clave
 });

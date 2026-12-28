@@ -8,7 +8,7 @@
   // cambiar nunca: los permisos que dan los atletas van ligados a ellos. No crear otra app en Intervals.
   const CLIENT_ID = '2967';
   // true cuando Intervals apruebe la app: aparece "Conectar con Intervals" (sin claves). Mientras, clave de API.
-  const OAUTH_ON = false;
+  const OAUTH_ON = true;
   const REDIRECT = 'https://cxrlind7.github.io/strider/app/';
   const b64 = s => typeof btoa === 'function' ? btoa(s) : Buffer.from(s, 'binary').toString('base64');
   const b64url = bytes => b64(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
