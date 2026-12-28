@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacidad · Strider</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3B2422;--mute:#6E4E49;--deep:#D9533F}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:linear-gradient(170deg,#FFF4EC 0%,#FFE6DB 55%,#FFD9CC 100%) fixed;-webkit-font-smoothing:antialiased}
+main{max-width:720px;margin:0 auto;padding:40px 16px 80px}
+h1{font-size:clamp(30px,5vw,40px);letter-spacing:-.02em;margin:0 0 8px}
+h2{font-size:20px;margin:32px 0 8px}
+p,li{font-size:16px;line-height:1.65;color:var(--mute)}
+a{color:var(--deep)}
+.card{background:#fff;border-radius:24px;padding:24px;box-shadow:0 6px 18px rgba(200,90,60,.10)}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">← Strider</a></p>
+<h1>Privacidad</h1>
+<p>Strider es gratis y de código abierto (<a href="https://github.com/cxrlind7/strider">github.com/cxrlind7/strider</a>). No tiene servidores propios ni cuentas de Strider.</p>
+<div class="card">
+<h2>Qué datos usa</h2>
+<ul>
+<li><b>Tu semana de TrainingPeaks:</b> los entrenos que te cargó tu coach (título, descripción, pasos). Strider los lee con la sesión que ya tienes abierta en TrainingPeaks. No ve ni guarda tu contraseña.</li>
+<li><b>Tus zonas de ritmo</b> y lo que ya mandaste, para mostrarte qué cambió.</li>
+<li><b>Tu conexión con Intervals.icu</b> (un permiso o una clave), para mandar tus carreras a tu calendario de Intervals. Si te falta, Strider pone en Intervals tu ritmo de umbral de correr, tomado de tus zonas.</li>
+</ul>
+<h2>Dónde se guardan</h2>
+<p>Solo en tu teléfono: en la app de Android, o en tu navegador en Strider web. Nada se manda a servidores de Strider (no hay).</p>
+<h2>A quién se mandan</h2>
+<p>Solo a <b>Intervals.icu</b>, a tu propia cuenta, para que Intervals pase tus carreras a Huawei Health. En Android, la app arma las rutinas dentro de Huawei Health en tu teléfono.</p>
+<h2>Cómo borrarlos</h2>
+<p>En Strider: Ajustes → Desconectar Intervals y Olvidar semana. En Intervals puedes quitar el permiso de Strider en Ajustes → Aplicaciones. Borrar los datos de tu navegador o desinstalar la app también los borra.</p>
+</div>
+<p>Strider by Kilometro42 Running Club. No está afiliado a Huawei, TrainingPeaks ni Intervals.icu. Dudas: abre un issue en GitHub.</p>
+</main>
+</body>
+</html>
