@@ -169,3 +169,10 @@ test('la conexión con botón pide también permiso de ajustes (para el umbral)'
   const u = new URL(await I.loginUrl('v', 's', 'cid'));
   assert.equal(u.searchParams.get('scope'), 'CALENDAR:WRITE,SETTINGS:WRITE');
 });
+
+// El registro de Strider en Intervals es uno solo y no cambia con las actualizaciones (si cambiara, todos tendrían que reconectar).
+test('Strider usa siempre la app 2967 de Intervals y la misma dirección de regreso', () => {
+  assert.equal(I.CLIENT_ID, '2967');
+  assert.equal(I.REDIRECT, 'https://cxrlind7.github.io/strider/app/');
+  assert.equal(typeof I.OAUTH_ON, 'boolean');
+});

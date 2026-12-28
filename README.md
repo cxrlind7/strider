@@ -166,6 +166,7 @@ release.ps1            nueva versión: sube el número, compila y publica en Git
 ```
 
 - **Pruebas:** `npm test` (Node 22) y `npm run e2e` (la primera vez: `npm ci && npx playwright install webkit`). Corren solas en cada push (GitHub Actions).
+- **Registro en Intervals:** Strider es la app OAuth **2967** (cuenta jueves0111), con regreso a `https://cxrlind7.github.io/strider/app/`. Es una sola y no se cambia: los permisos de los atletas van ligados a ese número. Al aprobarla, `OAUTH_ON = true` en `app/assets/intervals.js` y `IPHONE_LISTO = true` en `docs/index.html`.
 - **Intervals.icu:** eventos en `POST /api/v1/athlete/0/events/bulk?upsert=true` con `external_id = strider-AAAA-MM-DD`; Huawei pierde los pasos sin objetivo y `intensity=rest`, y `m` son minutos (la distancia va en km).
 - **Compilar:** `pwsh -File app/build.ps1`. Requiere Android SDK (build-tools 33.0.2, platform android-33), JDK 17 y Python. La primera vez crea una llave de firma local.
 - **Publicar:** `pwsh -File release.ps1 -Version 2.1 -Notes "Qué cambió"`.

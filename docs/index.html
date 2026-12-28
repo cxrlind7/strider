@@ -110,7 +110,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-s
   <main>
     <div class="hero">
       <div class="txt">
-        <span class="pill">Gratis · Android y iPhone · Código abierto</span>
+        <span class="pill">Gratis · Android · iPhone muy pronto · Código abierto</span>
         <h1>Tu plan de TrainingPeaks, en tu reloj Huawei.</h1>
         <p class="lead">Strider lee los entrenos que te carga tu coach y arma cada rutina en Huawei Health con tus ritmos por zona. Sin copiar nada a mano.</p>
         <p class="detect" id="detect"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span></span></p>
@@ -123,12 +123,12 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-s
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
             Para Android <small data-ver="android"></small>
           </a>
-          <a class="btn ghost" id="dl-iphone" href="app/">
+          <a class="btn ghost" id="dl-iphone" href="#iphone">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg>
-            Para iPhone <small>web</small>
+            Para iPhone <small>muy pronto</small>
           </a>
         </div>
-        <p class="which">¿No sabes cuál? Si tu teléfono es Huawei (EMUI o HarmonyOS), usa «Para Huawei». Cualquier otro Android (Pixel, Samsung, Motorola, Xiaomi…), «Para Android». Android 8 o más nuevo. Con iPhone, «Para iPhone»: se usa en Safari, sin instalar nada (<a href="#iphone">cómo empezar</a>).</p>
+        <p class="which">¿No sabes cuál? Si tu teléfono es Huawei (EMUI o HarmonyOS), usa «Para Huawei». Cualquier otro Android (Pixel, Samsung, Motorola, Xiaomi…), «Para Android». Android 8 o más nuevo. ¿Tienes iPhone? La versión para iPhone llega <a href="#iphone">muy pronto</a>.</p>
         <p class="meta"><a href="#video">Ver cómo se instala</a></p>
       </div>
       <div class="art">
@@ -165,9 +165,8 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-s
       <div class="card ios">
         <div class="txt">
           <span class="kicker">Para iPhone</span>
-          <h2>Strider en Safari</h2>
-          <p>En iPhone Strider vive en Safari: no se instala nada y se actualiza solo. Tu semana llega con un marcador desde TrainingPeaks y tus carreras pasan a Huawei Health por Intervals.icu (gratis). Ese día solo tocas el reloj en Huawei Health.</p>
-          <a class="btn coral" href="app/">Abrir Strider en Safari</a>
+          <h2 id="ios-title">Strider para iPhone, muy pronto</h2>
+          <p id="ios-text">Estamos terminando Strider para iPhone. Se usará en Safari, sin instalar nada: tu semana llega desde TrainingPeaks y tus carreras pasan a Huawei Health a través de Intervals.icu (gratis). Ya lo estamos probando con un iPhone y un Watch Fit 4. En cuanto esté listo, aquí mismo aparece el botón y la guía paso a paso.</p>
         </div>
         <div id="guia"></div>
       </div>
@@ -226,8 +225,15 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-s
 </div>
 <script src="app/tutorial-web.js"></script>
 <script>
-// La guía del iPhone es la misma de la app (app/tutorial-web.js): un solo texto.
-{ const g = document.getElementById('guia'); g.innerHTML = StriderGuide.html(); StriderGuide.bind(g); }
+// iPhone: false mientras Intervals aprueba la conexión con botón (app 2967). Con true se muestran el botón y la guía.
+const IPHONE_LISTO = false;
+if (IPHONE_LISTO) {
+  const g = document.getElementById('guia'); g.innerHTML = StriderGuide.html(); StriderGuide.bind(g);  // la misma guía de la app
+  document.getElementById('dl-iphone').href = 'app/';
+  document.querySelector('#dl-iphone small').textContent = 'web';
+  document.getElementById('ios-title').textContent = 'Strider en Safari';
+  document.getElementById('ios-text').innerHTML = 'En iPhone Strider vive en Safari: no se instala nada y se actualiza solo. Tu semana llega con un marcador desde TrainingPeaks y tus carreras pasan a Huawei Health por Intervals.icu (gratis). Ese día solo tocas el reloj en Huawei Health. <a class="btn coral" href="app/" style="margin-top:16px">Abrir Strider en Safari</a>';
+}
 
 // Versión de cada canal (si GitHub responde; si no, los botones se quedan sin número).
 // Cada canal apunta a 'latest' o a una versión fija ('tags/v2.0.10') mientras se prueba solo en un tipo de teléfono.
@@ -257,7 +263,7 @@ if (iphone) {
   ios.classList.replace('ghost', 'main');
   ios.parentNode.prepend(ios);
   const d = document.getElementById('detect');
-  d.querySelector('span').textContent = 'Detectamos un iPhone: Strider se usa en Safari';
+  d.querySelector('span').textContent = IPHONE_LISTO ? 'Detectamos un iPhone: Strider se usa en Safari' : 'Detectamos un iPhone: la versión para iPhone llega muy pronto';
   d.classList.add('on');
 }
 huawei().then(h => {

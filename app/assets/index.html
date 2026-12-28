@@ -1225,7 +1225,7 @@ function guideHtml(){
   <div class="zhead"><small>Strider en iPhone</small><h2>Cómo empezar</h2></div>${StriderGuide.html()}<div style="height:130px"></div>`;
 }
 function ivCardHtml(){
-  const btn=StriderIntervals.CLIENT_ID;
+  const btn=StriderIntervals.OAUTH_ON;
   return `<div class="setup"><h2>Conecta Intervals.icu</h2>
     <p>Strider manda tus carreras a Intervals y Intervals las pasa solas a Huawei Health. Necesitas tu cuenta gratis de Intervals conectada con HUAWEI Health.</p>
     ${btn?'<button class="go" id="ivConnect" onclick="Android.intervalsConnect()">Conectar con Intervals</button>':''}
@@ -1236,7 +1236,7 @@ function ivCardHtml(){
       <button class="go alt" id="ivKeySave" style="margin-top:10px" onclick="ivSaveKey()">Guardar clave</button></details></div>`;
 }
 // Sin Intervals: lleva a la tarjeta de conectar (abre lo de la clave si aún no hay botón de conexión).
-window.ivFocus=()=>{view='week';render();const d=document.querySelector('.ivadv');if(d&&!StriderIntervals.CLIENT_ID)d.open=true;const c=document.querySelector('#setup .setup');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})};
+window.ivFocus=()=>{view='week';render();const d=document.querySelector('.ivadv');if(d&&!StriderIntervals.OAUTH_ON)d.open=true;const c=document.querySelector('#setup .setup');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})};
 window.ivSaveKey=()=>{const v=($('ivKey')||{}).value||'';if(!v.trim()){alert('Pega tu clave de API de Intervals.');return}Android.intervalsKey(v);loadSettings();loadStatus();$('setup')._h=null;render()};
 window.ivDisconnect=()=>{if(confirm('¿Desconectar Intervals en este navegador?')){Android.intervalsDisconnect();loadSettings();loadStatus();$('main')._h=null;render()}};
 window.onIntervals=()=>{loadSettings();loadStatus();$('setup')._h=null;render()};

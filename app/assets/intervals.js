@@ -4,9 +4,11 @@
   'use strict';
 
   const API = 'https://intervals.icu/api/v1/athlete/0';         // 0 = la cuenta conectada
-  // Strider está registrada en Intervals como app 2967 (pendiente de aprobación). Cuando la aprueben, CLIENT_ID = '2967'
-  // y aparece el botón "Conectar con Intervals" (sin claves). Mientras, se conecta con la clave de API.
-  const CLIENT_ID = '';
+  // Strider está registrada en Intervals UNA vez, como app 2967 (cuenta jueves0111). Ese número y REDIRECT no deben
+  // cambiar nunca: los permisos que dan los atletas van ligados a ellos. No crear otra app en Intervals.
+  const CLIENT_ID = '2967';
+  // true cuando Intervals apruebe la app: aparece "Conectar con Intervals" (sin claves). Mientras, clave de API.
+  const OAUTH_ON = false;
   const REDIRECT = 'https://cxrlind7.github.io/strider/app/';
   const b64 = s => typeof btoa === 'function' ? btoa(s) : Buffer.from(s, 'binary').toString('base64');
   const b64url = bytes => b64(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -126,7 +128,7 @@
     if (creds.kind === 'oauth') await net(f)('https://intervals.icu/api/v1/disconnect-app', { method: 'DELETE', headers: auth(creds) }).catch(() => {});
   }
 
-  const api = { CLIENT_ID, REDIRECT, auth, upsert, remove, readBack, sync, ensureThreshold, challenge, loginUrl, exchange, startLogin, finishLogin, disconnect };
+  const api = { CLIENT_ID, OAUTH_ON, REDIRECT, auth, upsert, remove, readBack, sync, ensureThreshold, challenge, loginUrl, exchange, startLogin, finishLogin, disconnect };
   root.StriderIntervals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
