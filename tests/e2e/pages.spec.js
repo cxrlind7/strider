@@ -29,3 +29,11 @@ test('sección de iPhone: botón a Strider, video y guía con las capturas reale
 test('los documentos de diseño no se publican', async ({ request }) => {
   expect((await request.get('/strider/superpowers/specs/2026-12-27-strider-web-iphone-design.md')).status()).toBe(404);
 });
+
+test('la guía de iPhone no se sale de la pantalla (las capturas se deslizan dentro de su paso)', async ({ page }) => {
+  await page.goto('/strider/#iphone');
+  await expect(page.locator('#iphone .guide')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+  const li = await page.locator('#iphone .guide > li').nth(1).boundingBox();
+  expect(li.x + li.width).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+});
