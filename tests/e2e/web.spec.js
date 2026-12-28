@@ -174,7 +174,7 @@ test('después de mandar: los dos recordatorios abren un archivo de Calendario (
   await card.getByText('Recordarme cada domingo').click();
   await expect.poll(() => page.evaluate(() => window.__ics.length)).toBe(2);
   const [runs, week] = await page.evaluate(() => window.__ics);
-  expect(runs.match(/DTSTART:\d{8}T060000/g)).toHaveLength(2);
+  expect(runs.match(/DTSTART:\d{8}T060000/g)).toHaveLength(1);   // hoy ya pasó: solo mañana
   expect(week).toContain('RRULE:FREQ=WEEKLY;BYDAY=SU');
   await page.locator('#setBtn').click();
   await expect(page.locator('#main')).toContainText('Recordatorios');

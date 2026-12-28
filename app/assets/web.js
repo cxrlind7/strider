@@ -114,18 +114,18 @@
         return '';
       },
       job: () => JSON.stringify(job),
-      /** 'week': cada domingo 7 pm, traer la semana. 'runs': 6 am de cada carrera ya mandada (de hoy en adelante). */
+      /** 'week': cada domingo 7 pm, traer la semana. 'runs': 6 am de cada carrera ya mandada (desde mañana). */
       reminderIcs: kind => {
         if (kind === 'week') {
           const t = today(), sun = addDay(t, (7 - new Date(t + 'T12:00:00').getDay()) % 7 || 7);
           return ics([icsEvent('strider-semana', sun, '1900', 'Trae tu semana a Strider',
-            'Abre TrainingPeaks en Safari, toca el marcador Strider y luego Mandar a Intervals.', 'FREQ=WEEKLY;BYDAY=SU')]);
+            'Abre TrainingPeaks en Safari, toca el marcador Strider y luego Mandar a Intervals y Avisarme en días de carrera.', 'FREQ=WEEKLY;BYDAY=SU')]);
         }
         const sent = get('sent', {}), ws = get('workouts', []);
-        return ics(Object.keys(sent).filter(d => d >= today() && P.sentOf(ws, d)).sort().map(d => icsEvent('strider-carrera-' + d, d, '0600',
+        return ics(Object.keys(sent).filter(d => d > today() && P.sentOf(ws, d)).sort().map(d => icsEvent('strider-carrera-' + d, d, '0600',
           'Pasa tu carrera al reloj', 'Salud de HUAWEI: Ejercicio, Todas las rutinas, Personalizar, abre la rutina de Intervals y toca el reloj.')));
       },
-      /** Abre el recordatorio en Calendario (en iPhone sale «Agregar todo»). */
+      /** Abre el recordatorio en Calendario (en iPhone: Agregar). */
       addReminder: kind => {
         const t = A.reminderIcs(kind);
         if (t && root.Blob && root.URL) root.location.href = URL.createObjectURL(new Blob([t], { type: 'text/calendar' }));

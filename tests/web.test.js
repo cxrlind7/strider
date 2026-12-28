@@ -229,16 +229,16 @@ test('recordatorio semanal: cada domingo 7 pm con aviso, para traer la semana', 
   assert.match(ics, /END:VCALENDAR\r\n$/);
 });
 
-test('avisos de días de carrera: solo lo mandado de hoy en adelante, a las 6 am, con id fijo por día', async () => {
+test('avisos de días de carrera: solo lo mandado desde mañana (hoy a las 6 ya pasó), con id fijo por día', async () => {
   const { A, ls } = make({ today: '2027-01-05' });
   connect(A);
   ls.setItem('strider:workouts', JSON.stringify([run('2027-01-04'), run('2027-01-05'), run('2027-01-07'), run('2027-01-09')]));
   ls.setItem('strider:sent', JSON.stringify({ '2027-01-04': 'x', '2027-01-05': 'x', '2027-01-07': 'x' }));
   const ics = A.reminderIcs('runs');
-  assert.deepEqual(ics.match(/DTSTART:\d+T\d+/g), ['DTSTART:20270105T060000', 'DTSTART:20270107T060000']);
+  assert.deepEqual(ics.match(/DTSTART:\d+T\d+/g), ['DTSTART:20270107T060000']);
   assert.match(ics, /UID:strider-carrera-2027-01-07@cxrlind7\.github\.io/);
   assert.match(ics, /SUMMARY:Pasa tu carrera al reloj/);
-  assert.equal((ics.match(/BEGIN:VALARM/g) || []).length, 2);
+  assert.equal((ics.match(/BEGIN:VALARM/g) || []).length, 1);
 });
 
 test('sin carreras mandadas no hay avisos que agregar', () => {
