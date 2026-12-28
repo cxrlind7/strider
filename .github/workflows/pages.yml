@@ -25,7 +25,7 @@ jobs:
           rsync -a --exclude superpowers docs/ site/
           rsync -a app/assets/ site/app/
           # Cada versión pide sus .js nuevos (si no, el navegador usa los viejos hasta 10 min)
-          sed -i -E "s#src=\"([a-z-]+\.js)\"#src=\"?v=${GITHUB_SHA::7}\"#g" site/app/index.html
+          sed -i -E "s#src=\"([a-z-]+\.js)\"#src=\"\1?v=${GITHUB_SHA::7}\"#g" site/app/index.html
           grep -o 'src="[a-z-]*\.js?v=[0-9a-f]*"' site/app/index.html
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
