@@ -4,7 +4,7 @@
 
 Strider lee tu semana de TrainingPeaks, convierte cada paso (calentamiento, series, pausas, relajación) al ritmo de **tus** zonas y arma la rutina en Huawei Health por ti. Huawei Health la manda al reloj. Sin copiar nada a mano.
 
-App para Android, gratis y de código abierto.
+App para Android, gratis y de código abierto. **¿Tienes iPhone?** Usa [Strider web](#iphone-o-navegador) en Safari, sin instalar nada.
 
 <p>
 <img src="docs/semana.png" width="200" alt="Semana">
@@ -119,12 +119,27 @@ Después cambias nombres y ritmos como quieras. Con **Ritmo exacto del %**, los 
 | Play Protect dice **«Se bloqueó la app para proteger tu dispositivo»** o **«Se bloqueó la app dañina»** | Sigue el paso 1 de [Instalar](#instalar): apaga «Analizar apps con Play Protect», instala y vuelve a prenderlo. |
 | No aparece natación ni bici | Estás en **Solo correr**. Cámbialo en Ajustes → Qué entrenas. |
 
+## iPhone o navegador
+
+En iPhone (o cualquier navegador) Strider se usa en Safari: **[cxrlind7.github.io/strider/app](https://cxrlind7.github.io/strider/app/)**. No se instala nada y se actualiza solo. Como una página web no puede manejar Huawei Health, las carreras pasan por **Intervals.icu** (gratis), que las manda a Huawei Health:
+
+```
+TrainingPeaks (Safari) ──marcador «Strider»──► Strider web ──► Intervals.icu ──► Huawei Health ──► reloj
+```
+
+1. **Una vez:** agrega el marcador «Strider» (la app te da el botón para copiarlo), crea tu cuenta de Intervals.icu, conecta ahí **HUAWEI Health** y activa **Upload planned workouts**, y toca **Conectar con Intervals** en Strider.
+2. **Cada semana:** abre TrainingPeaks en Safari, toca el marcador y luego **Mandar a Intervals**. Si el coach cambia algo, repite: se actualiza solo lo que cambió.
+3. **Cada día de carrera:** Intervals manda tu **próxima** carrera a Huawei Health; ábrela y toca el reloj.
+
+Diferencias con la app de Android: Intervals pasa a Huawei una carrera a la vez (la siguiente), no hay revisión automática ni avisos (una página no puede correr sola), y la semana se trae con el marcador. La guía completa está en la app y en la [página](https://cxrlind7.github.io/strider/#iphone).
+
 ## Privacidad
 
 - **Tu contraseña:** Strider no la ve ni la guarda. Inicias sesión en la página oficial de TrainingPeaks, abierta dentro de la app, y la sesión queda en el teléfono.
 - **Tus datos:** entrenos, zonas e historial se quedan en tu teléfono. No hay servidores de Strider.
 - **Conexiones:** Strider solo se conecta a TrainingPeaks (tu semana) y a GitHub (para saber si hay versión nueva).
 - **Accesibilidad:** solo actúa dentro de Huawei Health y solo cuando le pides pasar o limpiar entrenos.
+- **Strider web:** tu semana, zonas y la conexión con Intervals se guardan en tu navegador. Solo habla con TrainingPeaks (desde su propia página, con tu sesión) e Intervals.icu (para mandar tus carreras).
 
 Strider no está afiliado a Huawei ni a TrainingPeaks. Las marcas son de sus dueños.
 
@@ -137,13 +152,21 @@ app/
   AndroidManifest.xml
   build.ps1            compila sin Gradle (aapt2 + javac + d8 + apksigner)
   assets/index.html    interfaz (WebView)
-  assets/plan.js       conversión TrainingPeaks → rutina (sin Android: se prueba con node)
+  assets/plan.js       conversión TrainingPeaks → rutina y → texto de Intervals (se prueba con node)
+  assets/tp-fetch.js   lee la semana de TrainingPeaks (la usan Android y el marcador web)
+  assets/web.js        versión web: el mismo "Android" de la interfaz, con Intervals y localStorage
+  assets/intervals.js  cliente de Intervals.icu (eventos, conexión con PKCE)
+  assets/tp.js         lo que carga el marcador «Strider»
+  assets/tutorial-web.js  guía para iPhone (la usan la app y la página)
   src/com/tpreloj/     Java: servicio de accesibilidad, revisión diaria, actualizaciones
-tests/plan.test.js     pruebas de la conversión
+tests/*.test.js        pruebas con node
+tests/e2e/             pruebas de la versión web en WebKit (Safari) con pantalla de iPhone (Playwright)
+docs/                  página de GitHub; .github/workflows/pages.yml la publica con app/assets en /app
 release.ps1            nueva versión: sube el número, compila y publica en GitHub Releases
 ```
 
-- **Pruebas:** `npm test` (Node 18 o más nuevo). Corren solas en cada push (GitHub Actions).
+- **Pruebas:** `npm test` (Node 22) y `npm run e2e` (la primera vez: `npm ci && npx playwright install webkit`). Corren solas en cada push (GitHub Actions).
+- **Intervals.icu:** eventos en `POST /api/v1/athlete/0/events/bulk?upsert=true` con `external_id = strider-AAAA-MM-DD`; Huawei pierde los pasos sin objetivo y `intensity=rest`, y `m` son minutos (la distancia va en km).
 - **Compilar:** `pwsh -File app/build.ps1`. Requiere Android SDK (build-tools 33.0.2, platform android-33), JDK 17 y Python. La primera vez crea una llave de firma local.
 - **Publicar:** `pwsh -File release.ps1 -Version 2.1 -Notes "Qué cambió"`.
 
