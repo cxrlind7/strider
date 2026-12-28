@@ -194,3 +194,103 @@ test('sin zonas configuradas no truena: pasos sin ritmo', () => {
   assert.equal(b[0].pace, null);
   assert.equal(b[0].zone, null);
 });
+
+// ---------------------------------------------------------------- Intervals.icu (versión web)
+// Lo que Huawei acepta desde Intervals (probado por temari con un Watch Fit 4): cada paso con un RANGO de ritmo,
+// nunca intensity=rest ni pasos sin objetivo; "m" son minutos, así que la distancia va en km.
+const SLOW = [mmss('5:40'), mmss('6:30')];          // la zona más lenta de MINE (Z1)
+const lines = txt => txt.split('\n').filter(l => l.startsWith('- '));
+
+test('toIntervals: calentamiento, carrera y relajación con su intensidad y rango de ritmo', () => {
+  const pl = P.Planner(MINE);
+  const w = workout(one(step('Calentar Z1', 15, 'minute')), one(step('Fondo Z2', 30, 'minute')), one(step('Soltar Z1', 10, 'minute')));
+  const L = lines(P.toIntervals(pl.plan(w), SLOW));
+  assert.deepEqual(L, [
+    '- Calentar 15m 5:40-6:30/km Pace intensity=warmup',
+    '- Fondo 30m 5:10-5:40/km Pace intensity=active',
+    '- Soltar 10m 5:40-6:30/km Pace intensity=cooldown',
+  ]);
+});
+
+test('toIntervals: 400 m van como 0.4km, nunca como 400m (serían minutos)', () => {
+  const pl = P.Planner(MINE);
+  const txt = P.toIntervals(pl.plan(workout(one(step('Z4', 400, 'meter')), one(step('Z1', 1.25, 'kilometer')))), SLOW);
+  assert.match(txt, / 0\.4km /);
+  assert.match(txt, / 1\.25km /);
+  assert.doesNotMatch(txt, / 400m /);
+});
+
+test('toIntervals: 6×(400 m + 1 min trote) es un bloque "6x" con 2 pasos', () => {
+  const pl = P.Planner(MINE);
+  const txt = P.toIntervals(pl.plan(workout(one(step('Z1', 10, 'minute')), rep(6, step('Z5', 400, 'meter'), step('trote Z1', 1, 'minute', 0, 0, 'rest')), one(step('Z1', 10, 'minute')))), SLOW);
+  const parts = txt.split('\n');
+  const i = parts.indexOf('6x');
+  assert.ok(i > 0, txt);
+  assert.equal(parts[i - 1], '');
+  assert.equal(parts[i + 1], '- 0.4km 3:50-4:15/km Pace intensity=active');
+  assert.equal(parts[i + 2], '- trote 1m 5:40-6:30/km Pace intensity=active');
+  assert.equal(parts[i + 3], '');
+});
+
+test('toIntervals: una serie de un solo paso se escribe repetida (Huawei ignora la repetición)', () => {
+  const pl = P.Planner(MINE);
+  const txt = P.toIntervals(pl.plan(workout(rep(3, step('Z4', 1, 'kilometer')))), SLOW);
+  assert.doesNotMatch(txt, /^3x$/m);
+  assert.equal(lines(txt).length, 3);
+});
+
+test('toIntervals: PAUSA va como recuperación muy lenta, nunca intensity=rest', () => {
+  const pl = P.Planner(MINE);
+  const txt = P.toIntervals(pl.plan(workout(rep(4, step('Z4', 1, 'kilometer'), step('PAUSA', 90, 'second')))), SLOW);
+  assert.match(txt, /^- PAUSA 1m30s 10:00-15:00\/km Pace intensity=recovery$/m);
+  assert.doesNotMatch(txt, /intensity=rest/);
+});
+
+test('toIntervals: un paso sin zona usa el rango de la zona más lenta', () => {
+  const pl = P.Planner({ zones: [{ k: 'Z2', pace: ['5:10', '5:40'] }] });
+  const txt = P.toIntervals(pl.plan(workout(one(step('libre', 20, 'minute')))), SLOW);
+  assert.deepEqual(lines(txt), ['- libre 20m 5:40-6:30/km Pace intensity=active']);
+});
+
+test('toIntervals: el tiempo largo va como 1h2m30s', () => {
+  const pl = P.Planner(MINE);
+  const txt = P.toIntervals(pl.plan(workout(one(step('Z2', 3750, 'second')))), SLOW);
+  assert.match(txt, /^- 1h2m30s /m);
+});
+
+test('toIntervals: el texto del paso no lleva números ni zonas que Intervals leería como objetivo', () => {
+  const pl = P.Planner(MINE);
+  const txt = P.toIntervals(pl.plan(workout(one(step('8x400 en Z5 rápido', 400, 'meter')))), SLOW);
+  assert.deepEqual(lines(txt), ['- en rápido 0.4km 3:50-4:15/km Pace intensity=active']);
+});
+
+test('toIntervals: la descripción va arriba, sin "6x" que Intervals lea como serie', () => {
+  const pl = P.Planner(MINE);
+  const w = { ...workout(one(step('Z2', 30, 'minute'))), description: '6x400 al final\n- ojo' };
+  const txt = P.toIntervals(pl.plan(w), SLOW);
+  const first = txt.split('\n')[0];
+  assert.equal(first, '6 por 400 al final / ojo');
+  assert.equal(txt.split('\n')[1], '');
+});
+
+test('intervalsEvent: id externo por día, tipo Run o Walk', () => {
+  const pl = P.Planner(MINE);
+  const w = workout(one(step('Z2', 30, 'minute')));
+  const e = P.intervalsEvent(pl.plan(w), '2027-01-05', SLOW, 'run');
+  assert.deepEqual({ ...e, description: undefined }, {
+    category: 'WORKOUT', type: 'Run', start_date_local: '2027-01-05T00:00:00', name: '05/01 Series',
+    description: undefined, external_id: 'strider-2027-01-05',
+  });
+  assert.equal(P.intervalsEvent(pl.planWalk(w), '2027-01-05', SLOW, 'walk').type, 'Walk');
+});
+
+test('sentDiff: cambió si el coach editó; quitado si ya no está (solo de hoy en adelante)', () => {
+  const a = { ...workout(one(step('Z2', 30, 'minute'))), day: '2027-01-05' };
+  const b = { ...workout(one(step('Z2', 30, 'minute'))), day: '2027-01-06' };
+  const sent = { '2027-01-05': '04/01 10:00', '2027-01-06': '04/01 10:00', '2027-01-07': '04/01 10:00', '2027-01-02': '01/01 10:00' };
+  const sig = { '2027-01-05': P.workoutSig(a), '2027-01-06': P.workoutSig(b) };
+  const edited = { ...b, title: 'Otra cosa' };
+  const d = P.sentDiff([a, edited], sent, sig, '2027-01-04');
+  assert.deepEqual(d.changed, ['2027-01-06']);
+  assert.deepEqual(d.removed, ['2027-01-07']);           // el 02 ya pasó: no se toca
+});

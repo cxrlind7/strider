@@ -205,7 +205,65 @@
     return { cfg, zones, rank, get, color, zonesInName, zoneByName, zoneByPct, pickZone, makeStep, convert, plan, planWalk, minutes, paceSig };
   }
 
-  const api = { COACH, coachCfg, mmss, fmt, validPace, norm, tokens, paceAt, PALETTE, TEMPLATES, zonesFromThreshold, normalizeCfg, migrate, Planner };
+  // ---------------------------------------------------------------- Intervals.icu (versión web)
+  // Lo que Huawei acepta desde Intervals (temari lo probó con un Watch Fit 4): cada paso con RANGO de ritmo;
+  // intensity=rest y pasos sin objetivo se pierden; "m" son minutos (la distancia va en km); Huawei ignora
+  // la repetición de una serie de un solo paso.
+  const SLOW_STOP = ['10:00', '15:00'];                // pausa total y caminata: ritmo de "casi parado"
+  const INTENSITY = { Calentamiento: 'warmup', Relajación: 'cooldown', Caminata: 'recovery', Descanso: 'recovery' };
+  const hms = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + 'h' : '') + (m ? m + 'm' : '') + (x ? x + 's' : '') || '0s'; };
+  // Texto del paso sin números ni zonas: Intervals los leería como duración u objetivo ("400m", "Z5").
+  const cue = s => String(s || '').split(/\s+/).filter(w => w && !/\d/.test(w) && !/^[-–]+$/.test(w)).join(' ');
+
+  function stepLine(s, slowest) {
+    const stop = s.type === 'Descanso' || s.type === 'Caminata';
+    const [fast, slow] = stop ? SLOW_STOP : (s.pace || slowest).map(fmt);
+    const dur = s.kind === 'Distancia' ? +(s.value / 1000).toFixed(3) + 'km' : hms(s.value);
+    return ['-', cue(s.name), dur, `${fast}-${slow}/km Pace`, 'intensity=' + (INTENSITY[s.type] || 'active')].filter(Boolean).join(' ');
+  }
+
+  /** Texto de Intervals para un entreno ya convertido (Planner.plan / planWalk). slowest = [rápido, lento] en segundos. */
+  function toIntervals(plan, slowest) {
+    const parts = [];
+    plan.blocks.forEach(b => {
+      if (!b.reps) parts.push(stepLine(b, slowest));
+      else if (b.steps.length === 1) for (let i = 0; i < b.reps; i++) parts.push(stepLine(b.steps[0], slowest));
+      else parts.push('', b.reps + 'x', ...b.steps.map(s => stepLine(s, slowest)), '');
+    });
+    const desc = String(plan.desc || '').replace(/(\d)\s*[x×]\s*(?=\d)/gi, '$1 por ').replace(/(^|\/\s*)-+\s*/g, '$1').trim();
+    const body = parts.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
+    return (desc ? desc + '\n\n' : '') + body;
+  }
+
+  /** Evento del calendario de Intervals. Un entreno por día, como en Android: el id externo es el día. */
+  function intervalsEvent(plan, day, slowest, sport) {
+    return { category: 'WORKOUT', type: sport === 'run' ? 'Run' : 'Walk', start_date_local: day + 'T00:00:00',
+      name: plan.name, description: toIntervals(plan, slowest), external_id: 'strider-' + day };
+  }
+
+  /** Firma de un entreno de TrainingPeaks (igual idea que Sent.java): si cambia, el coach lo editó. */
+  function workoutSig(w) {
+    const s = (w.title || '') + '|' + (w.description || '') + '|' + JSON.stringify(w.structure || null);
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(16);
+  }
+
+  const sendable = w => !!w.structure && ['run', 'walk', 'other'].includes(w.sport || 'run');
+
+  /** Lo ya mandado contra TrainingPeaks: changed = el coach lo editó; removed = ya no está (solo días >= from). */
+  function sentDiff(workouts, sent, sentsig, from) {
+    const changed = [], removed = [];
+    Object.keys(sent || {}).sort().forEach(day => {
+      const w = (workouts || []).find(x => x.day === day && sendable(x));
+      if (!w) { if (day >= from) removed.push(day); return; }
+      if ((sentsig || {})[day] && sentsig[day] !== workoutSig(w)) changed.push(day);
+    });
+    return { changed, removed };
+  }
+
+  const api = { COACH, coachCfg, mmss, fmt, validPace, norm, tokens, paceAt, PALETTE, TEMPLATES, zonesFromThreshold, normalizeCfg, migrate, Planner,
+    toIntervals, intervalsEvent, workoutSig, sentDiff };
   root.StriderPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
