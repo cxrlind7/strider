@@ -72,7 +72,7 @@ test('loginUrl pide CALENDAR:WRITE con PKCE S256 y vuelve a la página de Stride
   assert.equal(u.origin + u.pathname, 'https://intervals.icu/oauth/authorize');
   assert.equal(u.searchParams.get('client_id'), 'cid');
   assert.equal(u.searchParams.get('redirect_uri'), 'https://cxrlind7.github.io/strider/app/');
-  assert.equal(u.searchParams.get('scope'), 'CALENDAR:WRITE');
+  assert.equal(u.searchParams.get('scope'), 'CALENDAR:WRITE,SETTINGS:WRITE');
   assert.equal(u.searchParams.get('code_challenge_method'), 'S256');
   assert.equal(u.searchParams.get('code_challenge'), await I.challenge('verif'));
   assert.equal(u.searchParams.get('state'), 'estado');
@@ -146,4 +146,26 @@ test('sync: quitar un día borra todas sus carreras', async () => {
     : { status: 200, body: {} });
   await I.sync({ kind: 'key', key: 'k' }, [], ['2027-01-05'], f);
   assert.deepEqual(f.calls.find(c => c.url.endsWith('/bulk-delete')).json, [{ id: 1 }, { id: 2 }]);
+});
+
+// Sin "ritmo de umbral" para correr, Intervals no deja pasar los entrenos a Huawei ("no tiene pasos adecuados").
+test('ensureThreshold pone el ritmo de umbral de correr si falta', async () => {
+  const f = fakeFetch((url, opt) => url.endsWith('/sport-settings') && opt.method === 'GET'
+    ? { status: 200, body: [{ id: 1, types: ['Ride'], threshold_pace: null }, { id: 2, types: ['Run', 'TrailRun'], threshold_pace: null }] }
+    : { status: 200, body: { id: 2, threshold_pace: 4.2373 } });
+  assert.equal(await I.ensureThreshold({ kind: 'key', key: 'k' }, 236, f), true);
+  const put = f.calls.find(c => c.method === 'PUT');
+  assert.equal(put.url, 'https://intervals.icu/api/v1/athlete/0/sport-settings/2');
+  assert.deepEqual(put.json, { threshold_pace: 4.2373 });
+});
+
+test('ensureThreshold no toca el umbral si ya hay uno', async () => {
+  const f = fakeFetch(() => ({ status: 200, body: [{ id: 2, types: ['Run'], threshold_pace: 3.9 }] }));
+  assert.equal(await I.ensureThreshold({ kind: 'key', key: 'k' }, 236, f), false);
+  assert.equal(f.calls.filter(c => c.method === 'PUT').length, 0);
+});
+
+test('la conexión con botón pide también permiso de ajustes (para el umbral)', async () => {
+  const u = new URL(await I.loginUrl('v', 's', 'cid'));
+  assert.equal(u.searchParams.get('scope'), 'CALENDAR:WRITE,SETTINGS:WRITE');
 });

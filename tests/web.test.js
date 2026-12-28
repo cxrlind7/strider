@@ -21,6 +21,7 @@ function fakeIntervals(fail) {
       return { created: ev.length, updated: 0, removed: days.length };
     },
     readBack: async () => [],
+    ensureThreshold: async (c, secs) => { log.thr = secs; return true; },
     startLogin: async () => {}, finishLogin: async () => null, disconnect: async () => {},
   };
 }
@@ -195,4 +196,13 @@ test('dos carreras el mismo día: ids distintos y se mandan las dos', async () =
   const j = await until(A);
   assert.equal(j.ok, true);
   assert.deepEqual(intervals.log.upsert[0].map(e => e.external_id), ['strider-2027-01-07', 'strider-2027-01-07-2']);
+});
+
+test('antes de mandar, Strider se asegura de que Intervals tenga ritmo de umbral (el de tus zonas)', async () => {
+  const { A, ls, intervals } = make();
+  connect(A);
+  ls.setItem('strider:workouts', JSON.stringify([run('2027-01-05')]));
+  A.send(JSON.stringify(planOf(run('2027-01-05'))), '2027-01-05');
+  await until(A);
+  assert.equal(intervals.log.thr, P.mmss('3:56'));
 });

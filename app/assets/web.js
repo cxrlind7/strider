@@ -25,6 +25,13 @@
       const z = P.Planner(cfg).zones.find(x => x.pace);
       return z ? z.pace.map(P.mmss) : [P.mmss('6:00'), P.mmss('7:30')];
     }
+    // Ritmo de umbral de tus zonas (el que pones en Mis zonas); sin umbral, el de la zona que cubre el 100 %.
+    function thresholdSecs() {
+      const cfg = P.migrate(get('zonesRaw', null)), pl = P.Planner(cfg);
+      if (cfg && cfg.thr) return P.mmss(cfg.thr);
+      const z = pl.get(pl.zoneByPct(100)) || pl.zones.find(x => x.pace);
+      return z && z.pace ? Math.round((P.mmss(z.pace[0]) + P.mmss(z.pace[1])) / 2) : P.mmss('4:00');
+    }
     const sportOf = day => (P.sentOf(get('workouts', []), day) || {}).sport || 'run';
 
     function progress(p, s) { job.progress = p; job.step = s; job.log.push(s); }
@@ -56,6 +63,8 @@
           const nth = {};                                            // 2 carreras el mismo día: strider-<día> y strider-<día>-2
           const events = items.map(i => P.intervalsEvent(i.plan, i.day, slow, sportOf(i.day), nth[i.day] = (nth[i.day] || 0) + 1));
           const gone = [...new Set(forget)].filter(d => d >= today() && !items.some(i => i.day === d));
+          progress(10, 'Revisando tu cuenta de Intervals…');
+          if (await IV.ensureThreshold(creds, thresholdSecs())) job.log.push('Puse tu ritmo de umbral en Intervals (de tus zonas)');
           progress(20, items.length > 1 ? `Mandando ${items.length} entrenos a Intervals…` : 'Mandando a Intervals…');
           await IV.sync(creds, events, gone);
           const sent = get('sent', {}), sig = get('sentsig', {}), ws = get('workouts', []);

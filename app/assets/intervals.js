@@ -69,6 +69,17 @@
     return { created: fresh.length, updated, removed: ids.length };
   }
 
+  /**
+   * Sin ritmo de umbral para correr, Intervals no pasa los entrenos a Huawei ("no tiene pasos adecuados").
+   * Si falta, pone el de tus zonas de Strider (segundos por km). Devuelve true si lo puso.
+   */
+  async function ensureThreshold(creds, secsPerKm, f) {
+    const run = (await call(creds, 'GET', '/sport-settings', null, f) || []).find(s => (s.types || []).includes('Run'));
+    if (!run || run.threshold_pace) return false;
+    await call(creds, 'PUT', '/sport-settings/' + run.id, { threshold_pace: +(1000 / secsPerKm).toFixed(4) }, f);
+    return true;
+  }
+
   // ---------------------------------------------------------------- conexión con botón (OAuth + PKCE S256)
   async function challenge(verifier) {
     const c = root.crypto && root.crypto.subtle ? root.crypto : require('node:crypto').webcrypto;
@@ -76,7 +87,7 @@
   }
 
   async function loginUrl(verifier, state, clientId = CLIENT_ID) {
-    const q = new URLSearchParams({ client_id: clientId, redirect_uri: REDIRECT, scope: 'CALENDAR:WRITE', state,
+    const q = new URLSearchParams({ client_id: clientId, redirect_uri: REDIRECT, scope: 'CALENDAR:WRITE,SETTINGS:WRITE', state,
       code_challenge: await challenge(verifier), code_challenge_method: 'S256' });
     return 'https://intervals.icu/oauth/authorize?' + q;
   }
@@ -113,7 +124,7 @@
     if (creds.kind === 'oauth') await net(f)('https://intervals.icu/api/v1/disconnect-app', { method: 'DELETE', headers: auth(creds) }).catch(() => {});
   }
 
-  const api = { CLIENT_ID, REDIRECT, auth, upsert, remove, readBack, sync, challenge, loginUrl, exchange, startLogin, finishLogin, disconnect };
+  const api = { CLIENT_ID, REDIRECT, auth, upsert, remove, readBack, sync, ensureThreshold, challenge, loginUrl, exchange, startLogin, finishLogin, disconnect };
   root.StriderIntervals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
