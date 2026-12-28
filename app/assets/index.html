@@ -693,6 +693,7 @@ function settingsHtml(){
   <div class="setup"><h2>Recordatorios</h2>
     <p>Tu iPhone te avisa desde Calendario: el domingo para traer tu semana y el día de cada carrera para pasarla al reloj.</p>
     <label class="fld"><small>Hora del aviso en días de carrera</small><input type="time" id="remAt" value="${esc(SET.remAt||'06:00')}"></label>
+    <p style="font-size:13px;margin-top:6px">Si cambias la hora, vuelve a tocar «Avisarme en días de carrera» y borra en Calendario los avisos de la hora anterior.</p>
     <div style="margin-top:12px">${remHtml()}</div></div>
   <div class="setup"><h2>Ayuda</h2>
     <button class="go alt" onclick="openGuide()">Guía para empezar</button>

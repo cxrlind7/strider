@@ -122,8 +122,8 @@
           return ics([icsEvent('strider-semana', sun, '1900', 'Trae tu semana a Strider',
             'Abre TrainingPeaks en Safari, toca el marcador Strider y luego Mandar a Intervals y Avisarme en días de carrera.', 'FREQ=WEEKLY;BYDAY=SU')]);
         }
-        const sent = get('sent', {}), ws = get('workouts', []);
-        return ics(Object.keys(sent).filter(d => d > today() && P.sentOf(ws, d)).sort().map(d => icsEvent('strider-carrera-' + d, d, get('remAt', '06:00').replace(':', ''),
+        const sent = get('sent', {}), ws = get('workouts', []), hhmm = get('remAt', '06:00').replace(':', '');   // en el id: el iPhone no cambia un aviso que ya tiene
+        return ics(Object.keys(sent).filter(d => d > today() && P.sentOf(ws, d)).sort().map(d => icsEvent('strider-carrera-' + d + '-' + hhmm, d, hhmm,
           'Pasa tu carrera al reloj', 'Salud de HUAWEI: Ejercicio, Todas las rutinas, Personalizar, abre la rutina de Intervals y toca el reloj.')));
       },
       /** Abre el recordatorio en Calendario (en iPhone: Agregar). */

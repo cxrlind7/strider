@@ -236,7 +236,7 @@ test('avisos de días de carrera: solo lo mandado desde mañana (hoy a las 6 ya 
   ls.setItem('strider:sent', JSON.stringify({ '2027-01-04': 'x', '2027-01-05': 'x', '2027-01-07': 'x' }));
   const ics = A.reminderIcs('runs');
   assert.deepEqual(ics.match(/DTSTART:\d+T\d+/g), ['DTSTART:20270107T060000']);
-  assert.match(ics, /UID:strider-carrera-2027-01-07@cxrlind7\.github\.io/);
+  assert.match(ics, /UID:strider-carrera-2027-01-07-0600@cxrlind7\.github\.io/);   // la hora va en el id: el iPhone no cambia un aviso que ya tiene
   assert.match(ics, /SUMMARY:Pasa tu carrera al reloj/);
   assert.equal((ics.match(/BEGIN:VALARM/g) || []).length, 1);
 });
