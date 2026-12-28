@@ -41,21 +41,24 @@ public class MainActivity extends Activity {
     int pollCount;
 
     // Lee TrainingPeaks con la sesión que tengas abierta dentro de la app (no guarda contraseñas).
-    static final String FETCH_JS =
-            "(async()=>{window.__tpres=null;try{const d=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);" +
-            "const tr=await fetch('https://tpapi.trainingpeaks.com/users/v3/token',{credentials:'include'});" +
-            "if(!tr.ok)throw 'login';const tok=await tr.json();if(!tok.token)throw 'login';" +
-            "const H={Authorization:'Bearer '+tok.token.access_token};" +
-            "const u=await(await fetch('https://tpapi.trainingpeaks.com/users/v3/user',{headers:H})).json();" +
-            "const aid=u.user.personId||u.user.userId;" +
-            "const w=await(await fetch(`https://tpapi.trainingpeaks.com/fitness/v6/athletes/${aid}/workouts/${d(-7)}/${d(21)}`,{headers:H})).json();" +
-            // 1 natación, 2 bici, 3 carrera, 8 MTB, 13 caminata; cualquier otro (hike, fuerza…) como "other"; 7 = día libre.
-            "const SP={1:'swim',2:'bike',3:'run',8:'bike',13:'walk'};" +
-            "const out=w.filter(x=>x.workoutTypeValueId!==7).map(x=>{const s=typeof x.structure==='string'?JSON.parse(x.structure):x.structure;" +
-            "return{day:x.workoutDay.slice(0,10),sport:SP[x.workoutTypeValueId]||'other',title:x.title,description:x.description,hours:x.totalTimePlanned,meters:x.distancePlanned," +
-            "structure:s&&{blocks:s.structure.map(b=>({type:b.type,reps:b.length&&b.length.value,steps:b.steps.map(t=>({name:t.name,value:t.length.value,unit:t.length.unit,cls:t.intensityClass," +
-            "min:t.targets[0]&&t.targets[0].minValue,max:t.targets[0]&&t.targets[0].maxValue}))}))}}});" +
-            "window.__tpres=JSON.stringify({ok:true,data:out});}catch(e){window.__tpres=JSON.stringify({ok:false,error:String(e)});}})();";
+    // El código vive en assets/tp-fetch.js (lo comparte la versión web); aquí solo se deja el resultado en window.__tpres.
+    private static String fetchJsCache;
+
+    static synchronized String fetchJs(android.content.Context c) {
+        if (fetchJsCache == null) {
+            try (java.io.InputStream in = c.getAssets().open("tp-fetch.js")) {
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);     // readAllBytes es de Android 13
+                fetchJsCache = new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8)
+                        + "\n(async()=>{window.__tpres=null;try{window.__tpres=JSON.stringify({ok:true,data:await striderTp()})}"
+                        + "catch(e){window.__tpres=JSON.stringify({ok:false,error:String(e)})}})();";
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException("falta assets/tp-fetch.js", e);
+            }
+        }
+        return fetchJsCache;
+    }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -235,7 +238,7 @@ public class MainActivity extends Activity {
     }
 
     void tryFetch() {
-        tp.evaluateJavascript(FETCH_JS, null);
+        tp.evaluateJavascript(fetchJs(this), null);
         pollCount = 0;
         h.postDelayed(this::poll, 600);
     }

@@ -33,7 +33,7 @@ public class CheckJob extends JobService {
             @Override public void onPageFinished(WebView v, String url) {
                 if (injected || url == null || !url.startsWith("https://app.trainingpeaks.com")) return;
                 injected = true;
-                v.evaluateJavascript(MainActivity.FETCH_JS, null);
+                v.evaluateJavascript(MainActivity.fetchJs(getApplicationContext()), null);
                 h.postDelayed(() -> poll(params), 800);
             }
         });
