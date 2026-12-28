@@ -25,9 +25,14 @@
       const z = P.Planner(cfg).zones.find(x => x.pace);
       return z ? z.pace.map(P.mmss) : [P.mmss('6:00'), P.mmss('7:30')];
     }
-    const sportOf = day => ((get('workouts', []).find(w => w.day === day) || {}).sport) || 'run';
+    const sportOf = day => (P.sentOf(get('workouts', []), day) || {}).sport || 'run';
 
     function progress(p, s) { job.progress = p; job.step = s; job.log.push(s); }
+    // Error de Intervals: si ya no acepta la conexión, se olvida para que regrese la tarjeta de conectar.
+    function fail(e) {
+      if (e && (e.status === 401 || e.status === 403)) set('creds', null);
+      finish(false, (e && e.message) || String(e));
+    }
     function finish(ok, s) {
       job.running = false; job.ok = ok; job.step = s; job.log.push(s);
       if (ok) job.progress = 100;
@@ -49,19 +54,15 @@
         try {
           const slow = slowest();
           const events = items.map(i => P.intervalsEvent(i.plan, i.day, slow, sportOf(i.day)));
-          progress(20, items.length > 1 ? `Mandando ${items.length} entrenos a Intervals…` : 'Mandando a Intervals…');
-          await IV.upsert(creds, events);
           const gone = [...new Set(forget)].filter(d => d >= today() && !items.some(i => i.day === d));
-          if (gone.length) { progress(70, 'Quitando lo que el coach borró…'); await IV.remove(creds, gone); }
+          progress(20, items.length > 1 ? `Mandando ${items.length} entrenos a Intervals…` : 'Mandando a Intervals…');
+          await IV.sync(creds, events, gone);
           const sent = get('sent', {}), sig = get('sentsig', {}), ws = get('workouts', []);
-          items.forEach(i => { sent[i.day] = stamp(new Date()); const w = ws.find(x => x.day === i.day); if (w) sig[i.day] = P.workoutSig(w); });
+          items.forEach(i => { sent[i.day] = stamp(new Date()); const w = P.sentOf(ws, i.day); if (w) sig[i.day] = P.workoutSig(w); });
           gone.forEach(d => { delete sent[d]; delete sig[d]; });
           set('sent', sent); set('sentsig', sig);
           finish(true, 'Listo: está en Intervals. Huawei Health recibe sola la próxima carrera; ábrela y toca el reloj.');
-        } catch (e) {
-          if (e && (e.status === 401 || e.status === 403)) set('creds', null);
-          finish(false, (e && e.message) || String(e));
-        }
+        } catch (e) { fail(e); }
       })();
       return '';
     }
@@ -84,13 +85,14 @@
       cleanup: reqJson => {
         const r = JSON.parse(reqJson), creds = get('creds', null);
         if (!creds) return 'Primero conecta Intervals (tarjeta de arriba).';
+        if (job.running) return 'Ya estoy mandando algo. Espera a que termine.';
         const gone = (r.forget || []).filter(d => d >= today());
         job = { running: true, ok: null, day: r.day, step: 'Quitando lo que el coach borró…', progress: 30, log: [], report: false };
-        IV.remove(creds, gone).then(() => {
+        IV.sync(creds, [], gone).then(() => {
           const sent = get('sent', {}), sig = get('sentsig', {});
           gone.forEach(d => { delete sent[d]; delete sig[d]; }); set('sent', sent); set('sentsig', sig);
           finish(true, 'Listo: Intervals ya no tiene lo que el coach borró.');
-        }, e => finish(false, (e && e.message) || String(e)));
+        }, fail);
         return '';
       },
       job: () => JSON.stringify(job),

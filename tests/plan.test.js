@@ -294,3 +294,12 @@ test('sentDiff: cambió si el coach editó; quitado si ya no está (solo de hoy 
   assert.deepEqual(d.changed, ['2027-01-06']);
   assert.deepEqual(d.removed, ['2027-01-07']);           // el 02 ya pasó: no se toca
 });
+
+test('sentOf: el entreno que se manda ese día es la carrera, aunque antes haya bici', () => {
+  const bike = { ...workout(one(step('Z2', 60, 'minute'))), day: '2027-01-05', sport: 'bike' };
+  const run = { ...workout(one(step('Z2', 30, 'minute'))), day: '2027-01-05', sport: 'run', title: 'Trote' };
+  const walk = { ...workout(one(step('Z1', 30, 'minute'))), day: '2027-01-05', sport: 'walk', title: 'Caminata' };
+  assert.equal(P.sentOf([bike, walk, run], '2027-01-05').title, 'Trote');
+  assert.equal(P.sentOf([bike, walk], '2027-01-05').title, 'Caminata');
+  assert.equal(P.sentOf([bike], '2027-01-05'), null);
+});

@@ -16,8 +16,13 @@
   }
 
   async function call(creds, method, path, body, f) {
-    const r = await net(f)(API + path, { method, headers: { ...auth(creds), ...(body ? { 'Content-Type': 'application/json' } : {}) },
-      body: body ? JSON.stringify(body) : undefined });
+    let r;
+    try {
+      r = await net(f)(API + path, { method, headers: { ...auth(creds), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        body: body ? JSON.stringify(body) : undefined });
+    } catch (e) {
+      throw new Error('Sin conexión con Intervals. Revisa tu internet e intenta otra vez.');
+    }
     if (r.status === 401 || r.status === 403) throw Object.assign(new Error('Vuelve a conectar Intervals'), { status: r.status });
     if (!r.ok) throw Object.assign(new Error('Intervals respondió ' + r.status + '. Intenta otra vez en un rato.'), { status: r.status });
     return r.json();
@@ -36,6 +41,28 @@
   async function readBack(creds, oldest, newest, f) {
     const all = await call(creds, 'GET', `/events?oldest=${oldest}&newest=${newest}`, null, f);
     return (all || []).filter(e => String(e.external_id || '').startsWith('strider-'));
+  }
+
+  /**
+   * Deja en Intervals justo estas carreras y quita las de removeDays. Con clave de API Intervals no garantiza reemplazar
+   * ni borrar por external_id (eso es para apps con OAuth), así que primero lee lo que Strider ya puso y actualiza o
+   * borra por id. Devuelve {created, updated, removed}.
+   */
+  async function sync(creds, events, removeDays, f) {
+    const days = [...events.map(e => e.start_date_local.slice(0, 10)), ...removeDays].sort();
+    if (!days.length) return { created: 0, updated: 0, removed: 0 };
+    const have = {};
+    (await readBack(creds, days[0], days[days.length - 1], f)).forEach(e => { have[e.external_id] = e.id; });
+    const fresh = [];
+    let updated = 0;
+    for (const e of events) {
+      if (have[e.external_id] != null) { await call(creds, 'PUT', '/events/' + have[e.external_id], e, f); updated++; }
+      else fresh.push(e);
+    }
+    if (fresh.length) await call(creds, 'POST', '/events/bulk?upsert=true&upsertOnUid=false&updatePlanApplied=false', fresh, f);
+    const ids = removeDays.map(d => have['strider-' + d]).filter(id => id != null);
+    if (ids.length) await call(creds, 'PUT', '/events/bulk-delete', ids.map(id => ({ id })), f);
+    return { created: fresh.length, updated, removed: ids.length };
   }
 
   // ---------------------------------------------------------------- conexión con botón (OAuth + PKCE S256)
@@ -82,7 +109,7 @@
     if (creds.kind === 'oauth') await net(f)('https://intervals.icu/api/v1/disconnect-app', { method: 'DELETE', headers: auth(creds) }).catch(() => {});
   }
 
-  const api = { CLIENT_ID, REDIRECT, auth, upsert, remove, readBack, challenge, loginUrl, exchange, startLogin, finishLogin, disconnect };
+  const api = { CLIENT_ID, REDIRECT, auth, upsert, remove, readBack, sync, challenge, loginUrl, exchange, startLogin, finishLogin, disconnect };
   root.StriderIntervals = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

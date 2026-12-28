@@ -14,8 +14,12 @@ function fakeIntervals(fail) {
   const log = { upsert: [], remove: [] };
   return {
     log,
-    upsert: async (c, ev) => { if (fail) throw Object.assign(new Error(fail.msg), { status: fail.status }); log.upsert.push(ev); return ev.map((e, i) => ({ id: i, ...e })); },
-    remove: async (c, days) => { log.remove.push(days); },
+    sync: async (c, ev, days) => {
+      if (fail) throw Object.assign(new Error(fail.msg), { status: fail.status });
+      if (ev.length) log.upsert.push(ev);
+      if (days.length) log.remove.push(days);
+      return { created: ev.length, updated: 0, removed: days.length };
+    },
     readBack: async () => [],
     startLogin: async () => {}, finishLogin: async () => null, disconnect: async () => {},
   };
@@ -149,4 +153,35 @@ test('desconectar Intervals deja el chip en "falta"', () => {
   assert.equal(JSON.parse(A.status()).intervals, true);
   A.intervalsDisconnect();
   assert.equal(JSON.parse(A.status()).intervals, false);
+});
+
+test('día con bici antes de la carrera: va como Run y no queda "Cambió"', async () => {
+  const { A, ls, intervals } = make();
+  connect(A);
+  const bike = { ...run('2027-01-05', 'Rodillo'), sport: 'bike' };
+  const r = run('2027-01-05', 'Trote');
+  ls.setItem('strider:workouts', JSON.stringify([bike, r]));
+  A.send(JSON.stringify(planOf(r)), '2027-01-05');
+  await until(A);
+  assert.equal(intervals.log.upsert[0][0].type, 'Run');
+  assert.deepEqual(JSON.parse(A.data()).changed, []);
+});
+
+test('quitar de Intervals con 401: avisa y regresa la tarjeta de conectar', async () => {
+  const { A } = make({ intervals: fakeIntervals({ status: 401, msg: 'Vuelve a conectar Intervals' }) });
+  connect(A);
+  assert.equal(A.cleanup(JSON.stringify({ day: '2027-01-05', keep: [], forget: ['2027-01-06'] })), '');
+  const j = await until(A);
+  assert.equal(j.ok, false);
+  assert.equal(j.step, 'Vuelve a conectar Intervals');
+  assert.equal(JSON.parse(A.status()).intervals, false);
+});
+
+test('quitar mientras se está mandando no pisa el envío', async () => {
+  const { A, ls } = make();
+  connect(A);
+  ls.setItem('strider:workouts', JSON.stringify([run('2027-01-05')]));
+  A.send(JSON.stringify(planOf(run('2027-01-05'))), '2027-01-05');
+  assert.match(A.cleanup(JSON.stringify({ day: '2027-01-05', keep: [], forget: ['2027-01-06'] })), /Espera/);
+  await until(A);
 });

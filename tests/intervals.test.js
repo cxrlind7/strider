@@ -90,3 +90,43 @@ test('exchange cambia el código por el token sin secreto (cliente público)', a
   assert.equal(body.get('client_secret'), null);
   assert.deepEqual(c, { kind: 'oauth', token: 'tok', athlete: 'Ana' });
 });
+
+// Con clave de API Intervals no garantiza reemplazar ni borrar por external_id (eso es para apps con OAuth):
+// sync primero lee lo que Strider ya puso y actualiza o borra por id.
+test('sync actualiza por id lo que ya existe y crea solo lo nuevo', async () => {
+  const f = fakeFetch((url, opt) => url.includes('/events?oldest')
+    ? { status: 200, body: [{ id: 77, external_id: 'strider-2027-01-05' }, { id: 9, external_id: 'otra' }] }
+    : { status: 200, body: opt.method === 'POST' ? [{ id: 78 }] : { id: 77 } });
+  const ev = d => ({ category: 'WORKOUT', start_date_local: d + 'T00:00:00', external_id: 'strider-' + d });
+  const r = await I.sync({ kind: 'key', key: 'k' }, [ev('2027-01-05'), ev('2027-01-06')], [], f);
+  assert.equal(f.calls[0].url, 'https://intervals.icu/api/v1/athlete/0/events?oldest=2027-01-05&newest=2027-01-06');
+  const put = f.calls.find(c => c.method === 'PUT');
+  assert.equal(put.url, 'https://intervals.icu/api/v1/athlete/0/events/77');
+  assert.equal(put.json.external_id, 'strider-2027-01-05');
+  const post = f.calls.find(c => c.method === 'POST');
+  assert.equal(post.url, 'https://intervals.icu/api/v1/athlete/0/events/bulk?upsert=true&upsertOnUid=false&updatePlanApplied=false');
+  assert.deepEqual(post.json.map(e => e.external_id), ['strider-2027-01-06']);
+  assert.deepEqual(r, { created: 1, updated: 1, removed: 0 });
+});
+
+test('sync borra por id solo los días de Strider que encuentra', async () => {
+  const f = fakeFetch(url => url.includes('/events?oldest')
+    ? { status: 200, body: [{ id: 5, external_id: 'strider-2027-01-08' }] } : { status: 200, body: {} });
+  const r = await I.sync({ kind: 'key', key: 'k' }, [], ['2027-01-08', '2027-01-09'], f);
+  const del = f.calls.find(c => c.url.endsWith('/events/bulk-delete'));
+  assert.equal(del.method, 'PUT');
+  assert.deepEqual(del.json, [{ id: 5 }]);
+  assert.equal(r.removed, 1);
+});
+
+test('sync sin nada que hacer no llama a Intervals', async () => {
+  const f = fakeFetch();
+  await I.sync({ kind: 'key', key: 'k' }, [], [], f);
+  assert.equal(f.calls.length, 0);
+});
+
+test('sin internet: mensaje en español, no "Load failed"', async () => {
+  const f = async () => { throw new TypeError('Load failed'); };
+  await assert.rejects(() => I.sync({ kind: 'key', key: 'k' }, [{ start_date_local: '2027-01-05T00:00:00', external_id: 'strider-2027-01-05' }], [], f),
+    e => /Sin conexión con Intervals/.test(e.message));
+});

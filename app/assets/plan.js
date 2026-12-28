@@ -250,12 +250,17 @@
   }
 
   const sendable = w => !!w.structure && ['run', 'walk', 'other'].includes(w.sport || 'run');
+  /** El entreno de ese día que va al reloj: la carrera si hay; si no, la caminata u otro (nunca bici ni nado). */
+  const sentOf = (workouts, day) => {
+    const l = (workouts || []).filter(x => x.day === day && sendable(x));
+    return l.find(x => (x.sport || 'run') === 'run') || l[0] || null;
+  };
 
   /** Lo ya mandado contra TrainingPeaks: changed = el coach lo editó; removed = ya no está (solo días >= from). */
   function sentDiff(workouts, sent, sentsig, from) {
     const changed = [], removed = [];
     Object.keys(sent || {}).sort().forEach(day => {
-      const w = (workouts || []).find(x => x.day === day && sendable(x));
+      const w = sentOf(workouts, day);
       if (!w) { if (day >= from) removed.push(day); return; }
       if ((sentsig || {})[day] && sentsig[day] !== workoutSig(w)) changed.push(day);
     });
@@ -263,7 +268,7 @@
   }
 
   const api = { COACH, coachCfg, mmss, fmt, validPace, norm, tokens, paceAt, PALETTE, TEMPLATES, zonesFromThreshold, normalizeCfg, migrate, Planner,
-    toIntervals, intervalsEvent, workoutSig, sentDiff };
+    toIntervals, intervalsEvent, workoutSig, sentOf, sentDiff };
   root.StriderPlan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
