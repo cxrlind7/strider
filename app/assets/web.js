@@ -96,8 +96,9 @@
       setZones: json => { try { set('zonesRaw', JSON.parse(json)); } catch (e) { /* inválido: se ignora */ } },
       settings: () => { const c = get('creds', null);
         return JSON.stringify({ version: VERSION, profile: get('profile', ''), tp: get('workouts', null) != null, web: true,
-          intervals: c ? { kind: c.kind, athlete: c.athlete || '' } : null }); },
-      setSetting: (k, v) => { if (k === 'profile' && (v === 'run' || v === 'tri')) set('profile', v); },
+          intervals: c ? { kind: c.kind, athlete: c.athlete || '' } : null, remAt: get('remAt', '06:00') }); },
+      setSetting: (k, v) => { if (k === 'profile' && (v === 'run' || v === 'tri')) set('profile', v);
+        if (k === 'remAt' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)) set('remAt', v); },
       send: (planJson, day) => { const p = JSON.parse(planJson); return run([{ day, plan: p }], p.forget || []); },
       sendMany: itemsJson => { const it = JSON.parse(itemsJson); return run(it, it.flatMap(i => i.plan.forget || [])); },
       cleanup: reqJson => {
@@ -114,7 +115,7 @@
         return '';
       },
       job: () => JSON.stringify(job),
-      /** 'week': cada domingo 7 pm, traer la semana. 'runs': 6 am de cada carrera ya mandada (desde mañana). */
+      /** 'week': cada domingo 7 pm, traer la semana. 'runs': a la hora elegida (6:00 si no) de cada carrera ya mandada, desde mañana. */
       reminderIcs: kind => {
         if (kind === 'week') {
           const t = today(), sun = addDay(t, (7 - new Date(t + 'T12:00:00').getDay()) % 7 || 7);
@@ -122,7 +123,7 @@
             'Abre TrainingPeaks en Safari, toca el marcador Strider y luego Mandar a Intervals y Avisarme en días de carrera.', 'FREQ=WEEKLY;BYDAY=SU')]);
         }
         const sent = get('sent', {}), ws = get('workouts', []);
-        return ics(Object.keys(sent).filter(d => d > today() && P.sentOf(ws, d)).sort().map(d => icsEvent('strider-carrera-' + d, d, '0600',
+        return ics(Object.keys(sent).filter(d => d > today() && P.sentOf(ws, d)).sort().map(d => icsEvent('strider-carrera-' + d, d, get('remAt', '06:00').replace(':', ''),
           'Pasa tu carrera al reloj', 'Salud de HUAWEI: Ejercicio, Todas las rutinas, Personalizar, abre la rutina de Intervals y toca el reloj.')));
       },
       /** Abre el recordatorio en Calendario (en iPhone: Agregar). */

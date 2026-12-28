@@ -245,3 +245,15 @@ test('sin carreras mandadas no hay avisos que agregar', () => {
   const { A } = make({ today: '2027-01-05' });
   assert.equal(A.reminderIcs('runs'), '');
 });
+
+test('la hora de los avisos de carrera la elige el usuario (6:00 si no elige)', () => {
+  const { A, ls } = make({ today: '2027-01-05' });
+  ls.setItem('strider:workouts', JSON.stringify([run('2027-01-07')]));
+  ls.setItem('strider:sent', JSON.stringify({ '2027-01-07': 'x' }));
+  assert.equal(JSON.parse(A.settings()).remAt, '06:00');
+  A.setSetting('remAt', '07:30');
+  assert.equal(JSON.parse(A.settings()).remAt, '07:30');
+  assert.match(A.reminderIcs('runs'), /DTSTART:20270107T073000/);
+  A.setSetting('remAt', '25:99');                      // inválida: se queda la anterior
+  assert.equal(JSON.parse(A.settings()).remAt, '07:30');
+});

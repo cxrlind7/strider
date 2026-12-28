@@ -691,7 +691,9 @@ function settingsHtml(){
     ${SET.tp?'<button class="zlink" id="tpOut">Olvidar semana</button>':''}</div>
   ${zonesSec()}
   <div class="setup"><h2>Recordatorios</h2>
-    <p>Tu iPhone te avisa desde Calendario: el domingo para traer tu semana y el día de cada carrera para pasarla al reloj.</p>${remHtml()}</div>
+    <p>Tu iPhone te avisa desde Calendario: el domingo para traer tu semana y el día de cada carrera para pasarla al reloj.</p>
+    <label class="fld"><small>Hora del aviso en días de carrera</small><input type="time" id="remAt" value="${esc(SET.remAt||'06:00')}"></label>
+    <div style="margin-top:12px">${remHtml()}</div></div>
   <div class="setup"><h2>Ayuda</h2>
     <button class="go alt" onclick="openGuide()">Guía para empezar</button>
     <button class="go alt" id="tourBtn" style="margin-top:10px">Ver el tutorial</button>
@@ -732,6 +734,7 @@ function settingsHtml(){
 }
 function bindSettings(){
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  const ra=$('remAt');if(ra)ra.onchange=()=>{Android.setSetting('remAt',ra.value);loadSettings();$('main')._h=null;render()};
   const at=$('checkAt');if(at)at.onchange=()=>{Android.setSetting('checkAt',at.value);$('main')._h=null;render()};
   document.querySelectorAll('input[name=auto]').forEach(r=>r.onchange=()=>Android.setSetting('auto',r.value));
   document.querySelectorAll('input[name=profile]').forEach(r=>r.onchange=()=>{Android.setSetting('profile',r.value);loadSettings();build()});
@@ -1232,8 +1235,9 @@ function guideHtml(){
 }
 // Recordatorios (web): archivos de Calendario que arma web.js; en iPhone se agregan con «Agregar todo».
 function remHtml(){
+  let at='06:00';try{at=JSON.parse(Android.settings()).remAt||at}catch(e){}
   return `<button class="go alt" onclick="addRem('week')">${ic('bell',18)} Recordarme cada domingo</button>
-    <button class="go alt" style="margin-top:10px" onclick="addRem('runs')">${ic('watch',18)} Avisarme en días de carrera</button>`;
+    <button class="go alt" style="margin-top:10px" onclick="addRem('runs')">${ic('watch',18)} Avisarme en días de carrera (${esc(at)})</button>`;
 }
 window.addRem=k=>{const m=Android.addReminder(k);if(m)alert(m)};
 function ivCardHtml(){

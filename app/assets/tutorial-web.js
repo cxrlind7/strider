@@ -36,7 +36,7 @@
         'Abre <a href="https://app.trainingpeaks.com" target="_blank" rel="noopener">TrainingPeaks</a> en Safari (con tu sesión).',
         'Toca la <b>barra de dirección</b> y luego tu marcador <b>Strider</b>: se abre Strider con tu semana.',
         'Toca <b>Mandar … carreras a Intervals</b>. Si el coach cambia algo, repite: solo se actualiza lo que cambió.',
-        'Para que tu iPhone te avise, toca <b>Recordarme cada domingo</b> y <b>Avisarme en días de carrera</b> → <b>Agregar</b>. El de carrera, cada semana después de mandar (el del domingo te lo recuerda).',
+        'Para que tu iPhone te avise, toca <b>Recordarme cada domingo</b> y <b>Avisarme en días de carrera</b> → <b>Agregar</b>. La hora del aviso la cambias en Ajustes → Recordatorios. El de carrera, cada semana después de mandar (el del domingo te lo recuerda).',
       ], imgs: ['12-favoritos', '13-mandado'] },
     { id: 'reloj', t: 'Cada día de carrera: pásala al reloj',
       x: 'Intervals pasa <b>sola</b> a Huawei Health tu <b>próxima carrera</b> (Huawei guarda una a la vez; cuando la haces, llega la siguiente).',
