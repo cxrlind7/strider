@@ -186,3 +186,13 @@ test('después de mandar: los dos recordatorios abren un archivo de Calendario (
   await expect.poll(() => page.evaluate(() => window.__ics.length)).toBe(3);
   expect(await page.evaluate(() => window.__ics[2])).toMatch(/DTSTART:\d{8}T073000/);
 });
+
+test('la hora de los avisos cabe dentro de su tarjeta', async ({ page }) => {
+  await skipIntro(page);
+  await fakeIntervals(page);
+  await openWithWeek(page);
+  await page.locator('#setBtn').click();
+  const box = await page.locator('#remAt').boundingBox(), card = await page.locator('#remAt').locator('xpath=ancestor::div[contains(@class,"setup")]').boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(card.x);
+  expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width);
+});
