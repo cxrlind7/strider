@@ -1,7 +1,7 @@
 // Sirve la página como GitHub Pages: docs/ en /strider/ y app/assets en /strider/app/ (solo para las pruebas).
 const http = require('http'), fs = require('fs'), path = require('path');
 const repo = path.join(__dirname, '..', '..');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp4': 'video/mp4', '.jpg': 'image/jpeg' };
 http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const app = p.startsWith('/strider/app/');

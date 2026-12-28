@@ -85,6 +85,8 @@ details p{margin:12px 0 0;font-size:15px;line-height:1.6;color:var(--mute)}
 .guide .gn{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--deep);font-weight:800;display:flex;align-items:center;justify-content:center}
 .guide h3{margin:4px 0 6px;font-size:17px;font-weight:800}.guide p{margin:0;font-size:15px;line-height:1.6;color:var(--mute)}
 .guide .gl{margin:10px 0 0;padding-left:18px;font-size:15px;line-height:1.6;color:var(--mute)}
+.gimgs{display:flex;gap:12px;overflow-x:auto;margin-top:14px;padding-bottom:8px;scroll-snap-type:x mandatory}
+.gimgs img{flex:none;width:min(220px,58vw);border-radius:18px;border:6px solid var(--ink);scroll-snap-align:start}
 .guide .gcopy{margin-top:12px;border:0;border-radius:99px;background:var(--ink);color:#fff;font-family:inherit;font-weight:800;font-size:15px;padding:12px 20px;cursor:pointer}
 .final{text-align:center}
 footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--soft);border-top:1px solid rgba(59,36,34,.1);padding:24px 0 40px}
@@ -226,13 +228,14 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-s
 <script src="app/tutorial-web.js"></script>
 <script>
 // iPhone: false mientras Intervals aprueba la conexión con botón (app 2967). Con true se muestran el botón y la guía.
-const IPHONE_LISTO = false;
+const IPHONE_LISTO = /[?&]ios=1/.test(location.search);   // false hasta la aprobación; ?ios=1 para ver cómo quedará
 if (IPHONE_LISTO) {
-  const g = document.getElementById('guia'); g.innerHTML = StriderGuide.html(); StriderGuide.bind(g);  // la misma guía de la app
+  const g = document.getElementById('guia'); g.innerHTML = StriderGuide.html({ base: 'app/guia/' }); StriderGuide.bind(g);  // la misma guía de la app
   document.getElementById('dl-iphone').href = 'app/';
   document.querySelector('#dl-iphone small').textContent = 'web';
   document.getElementById('ios-title').textContent = 'Strider en Safari';
   document.getElementById('ios-text').innerHTML = 'En iPhone Strider vive en Safari: no se instala nada y se actualiza solo. Tu semana llega con un marcador desde TrainingPeaks y tus carreras pasan a Huawei Health por Intervals.icu (gratis). Ese día solo tocas el reloj en Huawei Health. <a class="btn coral" href="app/" style="margin-top:16px">Abrir Strider en Safari</a>';
+  document.getElementById('ios-text').insertAdjacentHTML('afterend', '<video src="Strider-iphone.mp4" controls playsinline preload="metadata" style="margin-top:20px;width:min(300px,80vw);aspect-ratio:9/16"></video>');
 }
 
 // Versión de cada canal (si GitHub responde; si no, los botones se quedan sin número).

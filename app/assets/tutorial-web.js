@@ -1,4 +1,5 @@
-// Strider web · guía para empezar en iPhone (o cualquier navegador). Un solo texto para la app y para la página de GitHub.
+// Strider web · guía para empezar en iPhone. Un solo texto (y las mismas capturas, en guia/) para la app y la página de GitHub.
+// Probado en un iPhone 11 con iOS 27, Safari, Salud de HUAWEI y un Watch Fit 4.
 (function (root) {
   'use strict';
 
@@ -7,54 +8,59 @@
   const BOOKMARKLET = "javascript:(function(){var s=document.createElement('script');s.src='https://cxrlind7.github.io/strider/app/tp.js?'+Date.now();document.body.appendChild(s)})()";
 
   const STEPS = [
-    { id: 'abrir', t: 'Abre Strider en Safari',
-      x: `Entra a <b>${APP.replace('https://', '')}</b> en Safari. Ahí vive Strider: no se instala nada y se actualiza solo.` },
-    { id: 'marcador', t: 'Agrega el marcador «Strider»',
-      x: 'Es el botón que trae tu semana de TrainingPeaks. Se hace una sola vez:',
+    { id: 'abrir', t: 'Abre Strider en Safari y copia el marcador',
+      x: `Entra a <b>${APP.replace('https://', '')}</b> en Safari (no se instala nada). En la guía toca <b>Copiar el marcador</b>.`,
+      imgs: ['01-copiar'], copy: true },
+    { id: 'marcador', t: 'Agrega el marcador «Strider» (una sola vez)',
+      x: 'Es el botón que trae tu semana de TrainingPeaks.',
       list: [
-        'Toca <b>Copiar el marcador</b> (abajo).',
-        'En Safari toca <b>Compartir</b> (el cuadrito con flecha) → <b>Agregar marcador</b> → ponle de nombre <b>Strider</b> → <b>Guardar</b>.',
-        'Abre tus marcadores (el ícono del libro), toca <b>Editar</b>, toca <b>Strider</b>, borra la dirección y <b>pega</b> lo que copiaste. Toca <b>OK</b>.',
-      ], copy: true },
-    { id: 'intervals', t: 'Crea tu cuenta gratis en Intervals.icu',
-      x: 'Intervals es quien pasa tus carreras a Huawei Health. Entra a <a href="https://intervals.icu/signup" target="_blank" rel="noopener">intervals.icu/signup</a>, pon tu correo, una contraseña, tu nombre, año de nacimiento y peso, y toca <b>Registrarse</b>. Te llega un correo para confirmar.' },
-    { id: 'huawei', t: 'Conecta HUAWEI Health en Intervals',
-      x: 'En Intervals:',
+        'Toca el botón <b>≡</b> (a la izquierda de la dirección) → <b>Agregar marcador a…</b>',
+        'Cambia el nombre a <b>Strider</b> y toca <b>Guardar</b>.',
+        'Abre tus marcadores: toca la barra de dirección y luego el ícono del <b>libro</b>.',
+        '<b>Mantén presionado</b> «Strider» → <b>Editar</b>.',
+        'Borra la dirección (la que empieza con https…), <b>pega</b> lo que copiaste y toca <b>Guardar</b>. Debe empezar con <b>javascript:</b>',
+      ], imgs: ['02-menu', '03-nombre', '04-marcadores', '05-editar', '06-pegar'] },
+    { id: 'intervals', t: 'Crea tu cuenta de Intervals.icu y conecta Huawei',
+      x: 'Intervals es quien pasa tus carreras a Huawei Health. Es gratis.',
       list: [
-        '<a href="https://intervals.icu/settings" target="_blank" rel="noopener">Ajustes</a> → pestaña <b>Conexiones</b>.',
-        'En la tarjeta <b>HUAWEI Health</b> toca <b>Conector</b> → <b>Aceptar</b> y entra con tu cuenta Huawei (la misma de tu app Huawei Health) → permite el acceso.',
-        'De regreso, deja palomeado <b>Cargar entrenamientos planificados</b>.',
-      ] },
+        'Entra a <a href="https://intervals.icu/signup" target="_blank" rel="noopener">intervals.icu/signup</a> y crea tu cuenta (correo, contraseña, año de nacimiento y peso).',
+        'Ve a <a href="https://intervals.icu/settings/connections" target="_blank" rel="noopener">Ajustes → Conexiones</a> y toca <b>HUAWEI Health</b>.',
+        'Entra con tu cuenta Huawei (la misma de tu app Salud de HUAWEI). Si te sale «Seleccionar todo», palomea todo y toca <b>Autorizar</b>.',
+        'De regreso, revisa que esté palomeado <b>Cargar entrenamientos planificados</b> y que no haya avisos rojos.',
+      ], imgs: ['07-huawei', '08-huawei-entrar', '09-huawei-listo'] },
     { id: 'conectar', t: 'Conecta Strider con Intervals',
-      x: 'En Strider toca <b>Conectar con Intervals</b> → <b>Autorizar</b>. Si no ves ese botón, usa tu clave:',
-      list: [
-        'En Intervals: <a href="https://intervals.icu/settings" target="_blank" rel="noopener">Ajustes</a> → baja hasta <b>Configuración de desarrollador</b> → <b>Clave API (vista)</b> → <b>Aceptar</b> → <b>Generar</b>.',
-        'Mantén presionada la clave → <b>Copiar</b>.',
-        'En Strider: <b>Conectar con tu clave de API</b> → pega → <b>Guardar clave</b>. El círculo de arriba dice <b>Listo</b>.',
-      ] },
+      x: 'En Strider toca <b>Conectar con Intervals</b> → en Intervals toca <b>Autorizar</b>. Regresas solo y arriba dice <b>Listo</b>.',
+      imgs: ['10-conectar', '11-listo'] },
     { id: 'semana', t: 'Cada semana: trae tu plan y mándalo',
-      x: 'Abre <a href="https://app.trainingpeaks.com" target="_blank" rel="noopener">TrainingPeaks</a> en Safari (con tu sesión), toca el marcador <b>Strider</b> y se abre Strider con tu semana. Toca <b>Mandar a Intervals</b>. Si el coach cambia algo, repite: Strider actualiza solo lo que cambió.' },
-    { id: 'reloj', t: 'Cada día de carrera: pásala al reloj',
-      x: 'Intervals pasa a Huawei Health <b>solo tu próxima carrera</b> (Huawei guarda una a la vez; cuando la haces, pasa la siguiente). Ábrela en Huawei Health:',
       list: [
-        '<b>Ejercicio</b> → <b>Carrera (exterior)</b> → <b>Todas las rutinas</b> → <b>Personalizar</b>.',
-        'Toca la rutina que termina en <b>~ Intervals.icu</b> (ves tus ritmos por paso).',
-        'Toca el ícono del <b>reloj</b> arriba a la derecha: pasa a tu reloj. En el reloj: <b>Entreno → Carrera → Rutinas</b>.',
-      ] },
+        'Abre <a href="https://app.trainingpeaks.com" target="_blank" rel="noopener">TrainingPeaks</a> en Safari (con tu sesión).',
+        'Toca la <b>barra de dirección</b> y luego tu marcador <b>Strider</b>: se abre Strider con tu semana.',
+        'Toca <b>Mandar … carreras a Intervals</b>. Si el coach cambia algo, repite: solo se actualiza lo que cambió.',
+      ], imgs: ['12-favoritos', '13-mandado'] },
+    { id: 'reloj', t: 'Cada día de carrera: pásala al reloj',
+      x: 'Intervals pasa <b>sola</b> a Huawei Health tu <b>próxima carrera</b> (Huawei guarda una a la vez; cuando la haces, llega la siguiente).',
+      list: [
+        'En Salud de HUAWEI: <b>Ejercicio → Carrera (exterior) → Todas las rutinas → Personalizar</b>.',
+        'Abre la rutina que termina en <b>~ Intervals.icu</b>: ahí ves tus ritmos.',
+        'Toca el ícono del <b>reloj</b> arriba a la derecha. En el reloj: <b>Entreno → Carrera → Rutinas</b>.',
+      ], imgs: ['14-rutinas', '15-reloj'] },
   ];
 
-  /** HTML de la guía. Cada página le pone su estilo a .guide. */
+  /** HTML de la guía. base = dónde están las capturas ('guia/' en la app, 'app/guia/' en la página). */
   function html(opts = {}) {
-    return '<ol class="guide">' + STEPS.map((s, i) => `<li id="g-${s.id}"><span class="gn">${i + 1}</span><div><h3>${s.t}</h3><p>${s.x}</p>` +
+    const base = opts.base == null ? 'guia/' : opts.base;
+    return '<ol class="guide">' + STEPS.map((s, i) => `<li id="g-${s.id}"><span class="gn">${i + 1}</span><div><h3>${s.t}</h3>` +
+      (s.x ? `<p>${s.x}</p>` : '') +
       (s.list ? '<ol class="gl">' + s.list.map(l => `<li>${l}</li>`).join('') + '</ol>' : '') +
       (s.copy ? `<button class="go gcopy" type="button" data-copy="bookmarklet">${opts.copyLabel || 'Copiar el marcador'}</button>` : '') +
+      (s.imgs ? '<div class="gimgs">' + s.imgs.map(n => `<img src="${base}${n}.jpg" alt="" loading="lazy">`).join('') + '</div>' : '') +
       '</div></li>').join('') + '</ol>';
   }
 
   /** Conecta los botones de copiar dentro de un elemento. */
   function bind(el) {
     el.querySelectorAll('[data-copy="bookmarklet"]').forEach(b => b.onclick = async () => {
-      try { await navigator.clipboard.writeText(BOOKMARKLET); b.textContent = 'Copiado: ahora pégalo en el marcador'; }
+      try { await navigator.clipboard.writeText(BOOKMARKLET); b.textContent = 'Copiado: ahora guárdalo como marcador (paso 2)'; }
       catch (e) { root.prompt && root.prompt('Copia este texto:', BOOKMARKLET); }
     });
   }

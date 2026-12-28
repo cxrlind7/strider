@@ -51,6 +51,7 @@ test('la primera vez: bienvenida web con la guía del iPhone, sin nada de Androi
   await expect(page.locator('#wlLogin')).toHaveText(/Ver cómo empezar/);
   await page.locator('#wlLogin').click();
   await expect(page.locator('.guide')).toContainText('Agrega el marcador');
+  await expect(page.locator('.guide .gimgs img').first()).toHaveAttribute('src', 'guia/01-copiar.jpg');
   await expect(page.locator('.guide')).toContainText('Conectar con Intervals');
   await expect(page.locator('body')).not.toContainText(/accesibilidad/i, { useInnerText: true });
 });
