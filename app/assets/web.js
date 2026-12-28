@@ -107,7 +107,7 @@
       },
       job: () => JSON.stringify(job),
       refresh: () => { deps.location.href = TP; },
-      tpLogout: () => { set('workouts', null); set('updated', null); },
+      tpLogout: () => { ['workouts', 'updated', 'sent', 'sentsig'].forEach(k => set(k, null)); },
       shareReport: () => {
         if (root.navigator && navigator.share) navigator.share({ title: 'Strider · reporte', text: reportText }).catch(() => {});
         else if (root.navigator && navigator.clipboard) navigator.clipboard.writeText(reportText);

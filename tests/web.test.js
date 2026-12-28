@@ -206,3 +206,14 @@ test('antes de mandar, Strider se asegura de que Intervals tenga ritmo de umbral
   await until(A);
   assert.equal(intervals.log.thr, P.mmss('3:56'));
 });
+
+test('olvidar semana también olvida lo mandado: al traerla otra vez nada sale "En Intervals" sin mandarlo', async () => {
+  const { A, ls } = make();
+  connect(A);
+  ls.setItem('strider:workouts', JSON.stringify([run('2027-01-05')]));
+  A.send(JSON.stringify(planOf(run('2027-01-05'))), '2027-01-05');
+  await until(A);
+  A.tpLogout();
+  ls.setItem('strider:workouts', JSON.stringify([run('2027-01-05')]));
+  assert.deepEqual(JSON.parse(A.data()).sent, {});
+});

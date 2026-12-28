@@ -127,7 +127,7 @@ En iPhone (o cualquier navegador) Strider se usa en Safari: **[cxrlind7.github.i
 TrainingPeaks (Safari) ──marcador «Strider»──► Strider web ──► Intervals.icu ──► Huawei Health ──► reloj
 ```
 
-1. **Una vez:** agrega el marcador «Strider» (la app te da el botón para copiarlo), crea tu cuenta de Intervals.icu, conecta ahí **HUAWEI Health** y activa **Upload planned workouts**, y toca **Conectar con Intervals** en Strider.
+1. **Una vez:** agrega el marcador «Strider» (la app te da el botón para copiarlo), crea tu cuenta de Intervals.icu, conecta ahí **HUAWEI Health** y activa **Cargar entrenamientos planificados**, y toca **Conectar con Intervals** en Strider.
 2. **Cada semana:** abre TrainingPeaks en Safari, toca el marcador y luego **Mandar a Intervals**. Si el coach cambia algo, repite: se actualiza solo lo que cambió.
 3. **Cada día de carrera:** Intervals manda tu **próxima** carrera a Huawei Health; ábrela y toca el reloj.
 
