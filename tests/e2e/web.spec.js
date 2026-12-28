@@ -182,7 +182,7 @@ test('después de mandar: los dos recordatorios abren un archivo de Calendario (
   await page.locator('#remAt').fill('07:30');
   await page.locator('#remAt').dispatchEvent('change');
   await expect(page.locator('#main')).toContainText('Avisarme en días de carrera (07:30)');
-  await page.locator('#main').getByText('Avisarme en días de carrera').click();
+  await page.locator('#main').getByRole('button', { name: /Avisarme en días de carrera/ }).click();
   await expect.poll(() => page.evaluate(() => window.__ics.length)).toBe(3);
   expect(await page.evaluate(() => window.__ics[2])).toMatch(/DTSTART:\d{8}T073000/);
 });
