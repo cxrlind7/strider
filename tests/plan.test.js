@@ -303,3 +303,10 @@ test('sentOf: el entreno que se manda ese día es la carrera, aunque antes haya 
   assert.equal(P.sentOf([bike, walk], '2027-01-05').title, 'Caminata');
   assert.equal(P.sentOf([bike], '2027-01-05'), null);
 });
+
+test('intervalsEvent: la segunda carrera del mismo día lleva su propio id (strider-<día>-2)', () => {
+  const pl = P.Planner(MINE);
+  const w = workout(one(step('Z2', 30, 'minute')));
+  assert.equal(P.intervalsEvent(pl.plan(w), '2027-01-05', SLOW, 'run', 1).external_id, 'strider-2027-01-05');
+  assert.equal(P.intervalsEvent(pl.plan(w), '2027-01-05', SLOW, 'run', 2).external_id, 'strider-2027-01-05-2');
+});

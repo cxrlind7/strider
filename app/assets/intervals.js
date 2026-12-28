@@ -49,10 +49,12 @@
    * borra por id. Devuelve {created, updated, removed}.
    */
   async function sync(creds, events, removeDays, f) {
-    const days = [...events.map(e => e.start_date_local.slice(0, 10)), ...removeDays].sort();
+    const sentDays = events.map(e => e.start_date_local.slice(0, 10));
+    const days = [...sentDays, ...removeDays].sort();
     if (!days.length) return { created: 0, updated: 0, removed: 0 };
     const have = {};
     (await readBack(creds, days[0], days[days.length - 1], f)).forEach(e => { have[e.external_id] = e.id; });
+    const dayOf = ext => ext.slice(8, 18);                                   // strider-AAAA-MM-DD[-n]
     const fresh = [];
     let updated = 0;
     for (const e of events) {
@@ -60,7 +62,9 @@
       else fresh.push(e);
     }
     if (fresh.length) await call(creds, 'POST', '/events/bulk?upsert=true&upsertOnUid=false&updatePlanApplied=false', fresh, f);
-    const ids = removeDays.map(d => have['strider-' + d]).filter(id => id != null);
+    // Se borran los días quitados y, en los días mandados, las carreras de Strider que ya no están (había 2, ahora 1).
+    const keep = new Set(events.map(e => e.external_id));
+    const ids = Object.keys(have).filter(ext => removeDays.includes(dayOf(ext)) || (sentDays.includes(dayOf(ext)) && !keep.has(ext))).map(ext => have[ext]);
     if (ids.length) await call(creds, 'PUT', '/events/bulk-delete', ids.map(id => ({ id })), f);
     return { created: fresh.length, updated, removed: ids.length };
   }

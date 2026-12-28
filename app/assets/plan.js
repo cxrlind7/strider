@@ -235,10 +235,10 @@
     return (desc ? desc + '\n\n' : '') + body;
   }
 
-  /** Evento del calendario de Intervals. Un entreno por día, como en Android: el id externo es el día. */
-  function intervalsEvent(plan, day, slowest, sport) {
+  /** Evento del calendario de Intervals. El id externo es el día; la 2.ª carrera de ese día, strider-<día>-2, etc. */
+  function intervalsEvent(plan, day, slowest, sport, n = 1) {
     return { category: 'WORKOUT', type: sport === 'run' ? 'Run' : 'Walk', start_date_local: day + 'T00:00:00',
-      name: plan.name, description: toIntervals(plan, slowest), external_id: 'strider-' + day };
+      name: plan.name, description: toIntervals(plan, slowest), external_id: 'strider-' + day + (n > 1 ? '-' + n : '') };
   }
 
   /** Firma de un entreno de TrainingPeaks (igual idea que Sent.java): si cambia, el coach lo editó. */

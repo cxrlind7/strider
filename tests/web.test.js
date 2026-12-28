@@ -185,3 +185,14 @@ test('quitar mientras se está mandando no pisa el envío', async () => {
   assert.match(A.cleanup(JSON.stringify({ day: '2027-01-05', keep: [], forget: ['2027-01-06'] })), /Espera/);
   await until(A);
 });
+
+test('dos carreras el mismo día: ids distintos y se mandan las dos', async () => {
+  const { A, ls, intervals } = make();
+  connect(A);
+  const a = run('2027-01-07', 'Escaleras'), b = run('2027-01-07', 'Reto final');
+  ls.setItem('strider:workouts', JSON.stringify([a, b]));
+  A.sendMany(JSON.stringify([{ day: '2027-01-07', plan: planOf(a) }, { day: '2027-01-07', plan: planOf(b) }]));
+  const j = await until(A);
+  assert.equal(j.ok, true);
+  assert.deepEqual(intervals.log.upsert[0].map(e => e.external_id), ['strider-2027-01-07', 'strider-2027-01-07-2']);
+});

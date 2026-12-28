@@ -53,7 +53,8 @@
       (async () => {
         try {
           const slow = slowest();
-          const events = items.map(i => P.intervalsEvent(i.plan, i.day, slow, sportOf(i.day)));
+          const nth = {};                                            // 2 carreras el mismo día: strider-<día> y strider-<día>-2
+          const events = items.map(i => P.intervalsEvent(i.plan, i.day, slow, sportOf(i.day), nth[i.day] = (nth[i.day] || 0) + 1));
           const gone = [...new Set(forget)].filter(d => d >= today() && !items.some(i => i.day === d));
           progress(20, items.length > 1 ? `Mandando ${items.length} entrenos a Intervals…` : 'Mandando a Intervals…');
           await IV.sync(creds, events, gone);

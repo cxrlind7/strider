@@ -64,6 +64,8 @@ test('el marcador trae la semana: se ve, la dirección queda limpia y pide conec
   await expect(page.locator('#st')).toHaveText('Falta Intervals');
   await expect(page.locator('#setup')).toContainText('Conecta Intervals.icu');
   await expect(page.locator('#refl')).toHaveText('Traer semana de TrainingPeaks');
+  await expect(page.locator('.sum')).toContainText('En Intervals');
+  await expect(page.locator('.sum')).not.toContainText('En el reloj');
   await expect(page.locator('body')).not.toContainText(/accesibilidad|Bluetooth|Falta permiso/i, { useInnerText: true });
 });
 

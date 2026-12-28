@@ -763,7 +763,7 @@ function weekHtml(ready){
   if(onlyRun())h+=`<div class="sum">
     <div class="tile run" style="--i:1"><div class="k">${ICON.run} Carreras</div><div class="n">${runs.length}</div><div class="s">esta semana</div></div>
     <div class="tile run" style="--i:2"><div class="k">Tiempo</div><div class="n">${(m=>m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+'<small>h</small>':m?m+'<small>min</small>':'—')(runs.reduce((a,x)=>a+(x.minutes||0),0))}</div><div class="s">planeado</div></div>
-    <div class="tile run" style="--i:3"><div class="k">En el reloj</div><div class="n">${rok}<small>/${rs.length}</small></div><div class="s">${rs.length&&rok===rs.length?'al día':'por pasar '+(rs.length-rok)}</div></div></div>`;
+    <div class="tile run" style="--i:3"><div class="k">${WEB?'En Intervals':'En el reloj'}</div><div class="n">${rok}<small>/${rs.length}</small></div><div class="s">${rs.length&&rok===rs.length?'al día':'por pasar '+(rs.length-rok)}</div></div></div>`;
   else h+=`<div class="sum">`+['run','bike','swim'].map((sp,k)=>{
     const l=wk.filter(x=>x.sport===sp),m=l.reduce((a,x)=>a+(x.minutes||0),0);
     let extra='';

@@ -130,3 +130,20 @@ test('sin internet: mensaje en español, no "Load failed"', async () => {
   await assert.rejects(() => I.sync({ kind: 'key', key: 'k' }, [{ start_date_local: '2027-01-05T00:00:00', external_id: 'strider-2027-01-05' }], [], f),
     e => /Sin conexión con Intervals/.test(e.message));
 });
+
+test('sync: si ese día ahora hay menos carreras, borra la que sobra (strider-<día>-2)', async () => {
+  const f = fakeFetch((url, opt) => url.includes('/events?oldest')
+    ? { status: 200, body: [{ id: 1, external_id: 'strider-2027-01-05' }, { id: 2, external_id: 'strider-2027-01-05-2' }] }
+    : { status: 200, body: {} });
+  const r = await I.sync({ kind: 'key', key: 'k' }, [{ start_date_local: '2027-01-05T00:00:00', external_id: 'strider-2027-01-05' }], [], f);
+  assert.deepEqual(f.calls.find(c => c.url.endsWith('/bulk-delete')).json, [{ id: 2 }]);
+  assert.equal(r.removed, 1);
+});
+
+test('sync: quitar un día borra todas sus carreras', async () => {
+  const f = fakeFetch(url => url.includes('/events?oldest')
+    ? { status: 200, body: [{ id: 1, external_id: 'strider-2027-01-05' }, { id: 2, external_id: 'strider-2027-01-05-2' }, { id: 3, external_id: 'strider-2027-01-15' }] }
+    : { status: 200, body: {} });
+  await I.sync({ kind: 'key', key: 'k' }, [], ['2027-01-05'], f);
+  assert.deepEqual(f.calls.find(c => c.url.endsWith('/bulk-delete')).json, [{ id: 1 }, { id: 2 }]);
+});
