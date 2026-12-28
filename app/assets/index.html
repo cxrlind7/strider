@@ -799,7 +799,7 @@ function weekHtml(ready){
   if(!job.running&&(WEB||st.a11y||TOUR.demo)){
     if(wp.length){
       const nch=wp.filter(x=>x.changed).length;
-      h+=WEB?`<button class="go" style="margin-top:16px;--i:12" id="gow" ${ready?'':'disabled'}>${I.watch} Mandar ${wp.length===1?'1 carrera':wp.length+' carreras'} a Intervals</button>
+      h+=WEB?`<button class="go" style="margin-top:16px;--i:12" id="gow">${I.watch} ${ready?'Mandar '+(wp.length===1?'1 carrera':wp.length+' carreras')+' a Intervals':'Conecta Intervals para mandar '+(wp.length===1?'tu carrera':'tus '+wp.length+' carreras')}</button>
         <div class="note" style="--i:13">${nch?nch+(nch===1?' cambió':' cambiaron')+' (coach o tus zonas) · ':''}Intervals pasa sola a Huawei Health tu próxima carrera${rm.length?'; lo que el coach quitó se borra':''}.</div>`
       :`<button class="go" style="margin-top:16px;--i:12" id="gow" ${ready?'':'disabled'}>${I.watch} ${wp.length===1?'Pasar 1 carrera':'Pasar '+wp.length+' carreras'} al reloj</button>
         <div class="note" style="--i:13">${nch?nch+(nch===1?' cambió':' cambiaron')+' (coach o tus zonas) · ':''}Al final se borran las rutinas de días pasados${rm.length?' y las que el coach quitó':''} (~${wp.length*3} min).</div>`;
@@ -988,10 +988,10 @@ function bind(){
   document.querySelectorAll('.sp').forEach(b=>b.onclick=()=>{selIdx=+b.dataset.i;render()});
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
   on('back',goBack);
-  on('gow',()=>sendWeek());
+  on('gow',()=>WEB&&!st.intervals?ivFocus():sendWeek());
   on('clean',cleanWeek);
   const w=items.filter(x=>x.day===selDay)[selIdx];
-  on('go',()=>send(w));
+  on('go',()=>WEB&&!st.intervals?ivFocus():send(w));
   const openZones=openZonesView;
   on('zonesBtn',openZones);on('zonesBtn2',openZones);on('zonesSetup',openZones);
   document.querySelectorAll('.zrow').forEach(r=>r.onclick=()=>{zopen=zopen===r.dataset.zone?null:r.dataset.zone;$('main')._h=null;render()});
@@ -1037,8 +1037,10 @@ function card(w,ready){
       :`<div class="warn">${ic('watch',17)} ${esc(wt.name)} desconectado: la rutina se guarda en Huawei Health, pero llegará al reloj hasta que se conecte.</div>`;
   }
   if(w.sport==='swim'&&dv.perm){const bd=band();if(bd)actions+=bd.on?`<div class="okline">${ic('band',17)} ${esc(bd.name)} conectada: inicia “Natación en piscina” en la banda.</div>`:`<div class="warn">${ic('band',17)} ${esc(bd.name)} desconectada.</div>`}
-  if(w.sendable&&w.day>=D.today&&WEB){
-    const dis=!ready||job.running?'disabled':'';
+  if(w.sendable&&w.day>=D.today&&WEB&&!ready){
+    actions+=`<button class="go" id="go">${I.watch} Conecta Intervals para mandarla</button>`;
+  }else if(w.sendable&&w.day>=D.today&&WEB){
+    const dis=job.running?'disabled':'';
     if(w.changed)actions+=`<div class="warn" style="background:rgba(227,178,60,.14);color:#efc964">${ic('sync',17)} ${w.paceChanged?'Cambiaste tus zonas de ritmo después de mandarlo':'El coach cambió este entreno después de mandarlo'} (${esc(w.sent)}).</div><button class="go" id="go" ${dis}>${I.watch} Mandar la versión nueva</button>`;
     else if(w.sent)actions+=`<div class="done">${I.check} Ya está en Intervals · ${esc(w.sent)}</div><button class="go alt" id="go" ${dis}>${I.retry} Volver a mandar</button>`;
     else actions+=`<button class="go" id="go" ${dis}>${I.watch} Mandar a Intervals</button>`;
@@ -1233,6 +1235,8 @@ function ivCardHtml(){
       <label class="fld"><small>Clave de API</small><input id="ivKey" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <button class="go alt" id="ivKeySave" style="margin-top:10px" onclick="ivSaveKey()">Guardar clave</button></details></div>`;
 }
+// Sin Intervals: lleva a la tarjeta de conectar (abre lo de la clave si aún no hay botón de conexión).
+window.ivFocus=()=>{view='week';render();const d=document.querySelector('.ivadv');if(d&&!StriderIntervals.CLIENT_ID)d.open=true;const c=document.querySelector('#setup .setup');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})};
 window.ivSaveKey=()=>{const v=($('ivKey')||{}).value||'';if(!v.trim()){alert('Pega tu clave de API de Intervals.');return}Android.intervalsKey(v);loadSettings();loadStatus();$('setup')._h=null;render()};
 window.ivDisconnect=()=>{if(confirm('¿Desconectar Intervals en este navegador?')){Android.intervalsDisconnect();loadSettings();loadStatus();$('main')._h=null;render()}};
 window.onIntervals=()=>{loadSettings();loadStatus();$('setup')._h=null;render()};

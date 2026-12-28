@@ -112,6 +112,10 @@ test('el detalle de la próxima carrera dice que se pasa al reloj desde Huawei H
   await fakeIntervals(page);
   await openWithWeek(page);
   await page.locator('.ent.m.hero').click();
+  await expect(page.locator('#go')).toContainText('Conecta Intervals para mandarla');
+  await page.locator('#back').click();
+  await connectKey(page);
+  await page.locator('.ent.m.hero').click();
   await expect(page.locator('#go')).toContainText('Mandar a Intervals');
   await expect(page.locator('#main')).toContainText('Huawei Health');
 });
@@ -144,4 +148,15 @@ test('dentro de la app de Android todo sigue igual (Pasar al reloj, permiso de a
   await page.locator('.ent.m.hero').click();
   await expect(page.locator('#go')).toContainText('Pasar al reloj');
   await expect(page.locator('body')).not.toContainText(/Intervals/, { useInnerText: true });
+});
+
+test('sin Intervals conectado, el botón de mandar explica qué falta y lleva a conectarlo', async ({ page }) => {
+  await skipIntro(page);
+  await fakeIntervals(page);
+  await openWithWeek(page);
+  const go = page.locator('#gow');
+  await expect(go).toBeEnabled();
+  await expect(go).toContainText('Conecta Intervals para mandar');
+  await go.click();
+  await expect(page.locator('.ivadv')).toHaveAttribute('open', '');
 });

@@ -4,7 +4,9 @@
   'use strict';
 
   const API = 'https://intervals.icu/api/v1/athlete/0';         // 0 = la cuenta conectada
-  const CLIENT_ID = '';                                          // se llena cuando Intervals aprueba la app
+  // Strider está registrada en Intervals como app 2967 (pendiente de aprobación). Cuando la aprueben, CLIENT_ID = '2967'
+  // y aparece el botón "Conectar con Intervals" (sin claves). Mientras, se conecta con la clave de API.
+  const CLIENT_ID = '';
   const REDIRECT = 'https://cxrlind7.github.io/strider/app/';
   const b64 = s => typeof btoa === 'function' ? btoa(s) : Buffer.from(s, 'binary').toString('base64');
   const b64url = bytes => b64(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
