@@ -32,6 +32,10 @@
   }
 
   (async () => {
+    if (/(^|\.)trainingpeaks\.com$/.test(location.hostname) && location.hostname !== 'app.trainingpeaks.com') {
+      say('<b>Primero inicia sesión en TrainingPeaks.</b><br>Cuando veas tu calendario, toca otra vez el marcador <b>Strider</b>.', true);
+      return;
+    }
     if (location.hostname !== 'app.trainingpeaks.com') {
       say('<b>Te llevo a TrainingPeaks.</b><br>Cuando cargue tu calendario, toca otra vez el marcador <b>Strider</b>.');
       setTimeout(() => { location.href = TP; }, 1800);
