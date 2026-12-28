@@ -9,3 +9,4 @@ test-results/
 playwright-report/
 .superpowers/
 tests/e2e/video-out/
+__pycache__/
